@@ -163,3 +163,7 @@ A etapa D consolidou a [evidência por critério PHV2](../../specs/40-phandelver
 ### Correspondência visual ao HTML V2
 
 O [SDD de fidelidade](../../specs/41-fidelidade-phandelver-v2.md) registra a auditoria e os critérios FV-01 a FV-06. A rodada preserva a cobertura funcional PHV2-01 a PHV2-13 e complementa UX-G01/G05/G06/G07/G08 e UX-D01 a UX-D13 nas superfícies comparáveis. O aceite comparativo permanece com o mantenedor.
+
+### Ajuste de recuos e alinhamento
+
+FV-R01 a FV-R06 cobrem ordem da lateral recolhida, recuos de listas, rodapé da exclusão reversível de sessões, auditoria transversal, responsividade e comparação com o HTML imutável. A inspeção identificou a mesma colisão de estilos em Missões, Wiki, Personagens, Busca e Lixeira. Pendências serviu de controle. O recorte técnico complementa UX-G05/G07/G08 e UX-F01/F08/F12. A UXR-07 permanece aberta para aceite visual do mantenedor. [Causas, critérios e evidências](../../specs/41-fidelidade-phandelver-v2.md#refinamento-de-alinhamento-após-o-pr-89)

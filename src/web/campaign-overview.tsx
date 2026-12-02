@@ -22,7 +22,7 @@ export function SessionCards({ rows, busy, onOpen, onTrash }: {
       </span>
       <span className="record-arrow"><NavigationIcon name="arrow" /></span>
     </button>
-    {onTrash && <div className="campaign-card-actions">
+    {onTrash && <div className="session-card-actions">
       <button disabled={busy} aria-label={`Excluir sessão ${session.title}`}
         onClick={() => onTrash(session.id, session.title)}>Excluir sessão</button>
     </div>}

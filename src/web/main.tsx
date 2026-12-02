@@ -481,13 +481,13 @@ function App() {
   return <div className={navigationOpen ? 'app-shell' : 'app-shell navigation-closed'}>
     <aside className="sidebar">
       <div className="sidebar-header">
-        <button className="quiet brand" aria-label="Lorekeeper" title="Voltar a Campanhas" disabled={working}
-          onClick={() => navigate(dashboard)}><NavigationIcon name="library" /><span>Lorekeeper</span></button>
         <button className="navigation-toggle" type="button" aria-label="Navegação" aria-expanded={navigationOpen} aria-controls="sidebar-destinations"
           title={navigationOpen ? 'Recolher navegação' : 'Expandir navegação'}
           onClick={() => setNavigationOpen((open) => !open)}>
           <span className="rail-toggle-icon"><NavigationIcon name="rail" /></span><span className="mobile-toggle-icon"><NavigationIcon name="menu" /></span>
         </button>
+        <button className="quiet brand" aria-label="Lorekeeper" title="Voltar a Campanhas" disabled={working}
+          onClick={() => navigate(dashboard)}><NavigationIcon name="library" /><span>Lorekeeper</span></button>
       </div>
       <div id="sidebar-destinations">
         <nav className="sidebar-links" aria-label="Acervo">
