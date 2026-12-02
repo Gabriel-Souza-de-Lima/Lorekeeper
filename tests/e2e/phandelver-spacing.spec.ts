@@ -23,12 +23,22 @@ test('FV-R01–05: faixa, recuos e ações seguem a geometria Codex', async ({ p
     expect(await sidebar.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const resize = async (width: number) => {
+      await page.setViewportSize({ width, height: 800 })
+      await expect(toggle).toHaveAttribute('aria-expanded', String(width > 700))
+    }
     const visit = async (name: string) => {
-      if (!await sidebar.getByRole('button', { name, exact: true }).isVisible()) await toggle.click()
+      const mobile = page.viewportSize()!.width <= 700
+      if (mobile) {
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+        await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      }
       await sidebar.getByRole('button', { name, exact: true }).click()
+      if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     }
     for (const width of [320, 390, 768, 1280, 1920]) {
-      await page.setViewportSize({ width, height: 800 })
+      await resize(width)
       for (const name of ['Pendências', 'Missões', 'Personagens', 'Wiki da campanha']) {
         await visit(name)
         if (name === 'Missões') await page.getByRole('button', { name: 'Encerradas 10' }).click()
@@ -84,7 +94,7 @@ test('FV-R01–05: faixa, recuos e ações seguem a geometria Codex', async ({ p
     const { id, ...fields } = await (await request.post(sessionPath, { data: { date: '2026-12-02' } })).json()
     const title = 'Título fictício extenso para verificar a quebra de linha no catálogo de sessões'
     expect((await request.put(sessionPath + '/' + id, { data: { ...fields, title } })).ok()).toBe(true)
-    await page.setViewportSize({ width: 320, height: 800 })
+    await resize(320)
     await brand.click()
     await page.getByRole('button', { name: 'Campanha de controle vazia', exact: true }).click()
     await visit('Sessões')
