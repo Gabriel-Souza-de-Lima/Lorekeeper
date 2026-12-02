@@ -19,6 +19,7 @@ export function Favorites({ onOpen }: { onOpen: (result: SearchResult) => void }
   const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR')
   const visible = rows?.filter(({ title }) => normalize(title).includes(normalize(filter.trim())))
   return <>
+    <p className="workspace-context">Acervo / Favoritos</p>
     <header className="page-header"><h1>Favoritos</h1></header>
     <section className="panel surface-flow" aria-label="Documentos favoritos">
       <label>Filtrar favoritos<input value={filter} onChange={(event) => setFilter(event.currentTarget.value)} /></label>

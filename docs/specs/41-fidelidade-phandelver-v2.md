@@ -110,3 +110,31 @@ O CI pós-merge de `4a6d416` registrou 62 E2E aprovados e timeout no clique de P
 O ensaio aguarda o estado do menu após o redimensionamento e a navegação confirmada. A correção se restringe ao teste e mantém as verificações de FV-R01–05. As anotações públicas preservam a falha remota. A rede do ambiente retornou HTTP 403 no download do log completo e do artefato, então o viewport e o estado exatos da falha remota ficaram indisponíveis. [CI pós-merge do PR #91](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/46957189964/job/143734703106)
 
 As 20 rodadas antes da correção passaram sem a intervenção controlada. A falha foi reproduzida ao entregar explicitamente o evento entre a consulta de visibilidade e o clique. A navegação funcionou na mesma transição ao aguardar `aria-expanded`. A versão final passou em 20 repetições com dois workers e na regressão de 63 E2E no Linux, com as fixtures `complete` e `load` e a comparação direta com o HTML original. Lint, análise de tipos, build, 5 testes unitários e 84 de integração passaram. A ausência histórica de CI pós-merge no commit `4e2ab16` do PR #90 segue registrada separadamente.
+
+## Divergências remanescentes após o PR #92
+
+A auditoria sobre `ab53a23` apresentou parecer B. Campanhas e Favoritos começavam diretamente no título. Controles regulares usavam `.5rem`, que equivale a 7 CSS px com raiz de 14 px.
+
+| Critério | Aceitação |
+| --- | --- |
+| FV-F01 | Campanhas e Favoritos usam contexto do acervo, com a mesma distância entre contexto e título que o HTML de referência. |
+| FV-F02 | Nova sessão e controles regulares têm raio computado de 8 CSS px. Variantes de painel, abas e navegação mantêm seus papéis. |
+| FV-F03 | Estados isolados incluem campanha única, múltiplas campanhas, favorito criado pelo contrato real, vazio e título extenso. |
+| FV-F04 | Preservar PHV2, FV, FV-R e FV-M, inclusive a sincronização do PR #92. |
+| FV-F05 | Investigar UX64-01/02 e restringir qualquer alteração a uma causa demonstrada. |
+
+### Composição e medidas
+
+Campanhas e Favoritos reutilizam `.workspace-context` com o nome do acervo e do destino. O título começa no topo do cabeçalho mesmo quando as ações operacionais de Campanhas ocupam mais altura. O rótulo do protótipo e os subtítulos exclusivos da maquete não foram transpostos. Busca, Anotações rápidas e Importação têm retorno operacional próprio acima de seus cabeçalhos. Sobre usa a identificação do aplicativo. Essas áreas ficaram fora do ajuste.
+
+O token de controle passou de `.5rem` para `8px`. Nova sessão, Nova campanha, Exportar acervo e o campo de Favoritos foram verificados no CSS computado. As abas mantêm 0 px e os painéis de referência mantêm 12 px. A alteração não uniformiza as variantes de geometria.
+
+A comparação usa uma instância isolada criada pela API, com uma campanha e uma página explicitamente marcada como favorita, além dos estados vazios e de múltiplas campanhas com título extenso. O protótipo usa personagens em destaque para simular Favoritos. A aplicação usa marcações persistidas no contrato de favoritos. Filtros, nomes de campanha, metadados, contagens e ações operacionais explicam diferenças fora do recorte equivalente. As fixtures de referência e carga mantêm as campanhas de controle.
+
+UX64-01/02 reproduziu o timeout ao reter a resposta de abertura da campanha. Pressionar Enter abriu o menu enquanto a tela anterior ainda estava ativa. Liberar a resposta confirmou a navegação e recolheu o menu antes do clique de Pendências. O teste passou a esperar o foco no título da campanha, o estado recolhido e a confirmação de abertura antes do clique. A resposta controlada de Pendências e a asserção do estado de carregamento permanecem. O ZIP `evidencias-ab53a23.zip`, seu log e o trace da auditoria local não estavam disponíveis. A reprodução controlada identifica um mecanismo suficiente para a falha, sem confirmar a ordem exata de eventos no ensaio original.
+
+Nas 12 larguras, o intervalo contexto → título coincidiu nas duas telas. Foram 12 CSS px até 700 px e 18 CSS px nas demais larguras. Em 320 e 390 px, o título passou de y=76 para y=106, frente a y=132 no HTML. Em 701 px, passou de y=24 para y=60, frente a y=86 no HTML. Os 26 px restantes correspondem à segunda linha do rótulo exclusivo da referência. Em 1280, 1920 e 2560 px, passou de y=24 para y=60, coincidindo com o HTML. O pacote registra todas as coordenadas antes e depois, as capturas completas e a comparação de pixels na região do título.
+
+Red mediu raio computado de 7 px e reproduziu o timeout de UX64-01/02 em condição controlada. Green verificou 8 px e sincronizou a abertura com o destino confirmado. Refactor reutilizou o estilo contextual já existente e restringiu o alinhamento aos títulos simples com esse contexto. UX64-01/02 e o ensaio de recuos passaram em 20 repetições cada com dois workers.
+
+A regressão local aprovou lint, análise de tipos, build, 5 testes unitários, 84 de integração e 64 E2E com dois workers e `PHANDELVER_REFERENCE` ativado. O HTML mantém o hash original. A ausência histórica do CI pós-merge em `4e2ab16` (PR #90) continua registrada separadamente. A avaliação visual definitiva permanece com o mantenedor.

@@ -23,7 +23,7 @@
   --space-6: 2rem;
   --radius-panel: 12px;
   --panel-padding: 18px;
-  --radius-control: .5rem;
+  --radius-control: 8px;
   --radius-inset: var(--radius-control);
   --soft-border: rgb(170 153 129 / .28);
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -298,6 +298,7 @@ dialog.navigation-protection { overflow: auto; width: min(560px, calc(100% - 24p
   .campaign-summary { contain: inline-size; }
 }
 .workspace-context { margin: 0 0 18px; font-size: 12px; color: var(--muted); }
+.workspace-context + .page-header > h1 { align-self: start; }
 @media (width <= 700px) {
   .workspace-context { margin-bottom: 12px; }
   .campaign-overview-header .actions { width: 100%; }

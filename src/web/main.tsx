@@ -424,6 +424,7 @@ function App() {
         onBack={() => void action(() => openCampaign(view.campaign.id, view.fromSessions ? 'sessions' : 'campaign'))} />
       case 'dashboard': return (
         <>
+          <p className="workspace-context">Acervo / Campanhas</p>
           <header className="page-header">
             <h1>Campanhas</h1>
             <div className="actions">
