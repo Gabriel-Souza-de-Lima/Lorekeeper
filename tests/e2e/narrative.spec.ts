@@ -12,6 +12,7 @@ test('P10-14: cancelar cadastro devolve o foco à Nova informação', async ({ p
     await page.setViewportSize({ width: 320, height: 700 })
     const enter = async () => {
       await page.getByRole('button', { name: 'Farol fictício', exact: true }).click()
+      await page.getByRole('button', { name: 'Navegação', exact: true }).click()
       await page.getByRole('button', { name: 'Informações', exact: true }).click()
     }
     await page.goto(origin)
@@ -50,6 +51,7 @@ test('P10-01/07/09/14: rascunho, confirmação explícita e reenvio em 320 px', 
     await page.setViewportSize({ width: 320, height: 700 })
     const enter = async () => {
       await page.getByRole('button', { name: 'Bruma', exact: true }).click()
+      await page.getByRole('button', { name: 'Navegação', exact: true }).click()
       await page.getByRole('button', { name: 'Informações', exact: true }).click({ timeout: 4000 })
     }
     await page.goto(origin)

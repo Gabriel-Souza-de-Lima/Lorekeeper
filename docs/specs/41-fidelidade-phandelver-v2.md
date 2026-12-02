@@ -57,3 +57,48 @@ A colisão também ocorria em Busca e Lixeira. Pendências e Favoritos usam uma 
 O teste de regressão começou reprovando a ordem acessível da lateral recolhida. Com a correção, ele verifica ordem e alinhamento, rolagem da lateral, recuos internos em cinco larguras e folgas e divisores do rodapé. A fixture completa cobre listas povoadas, campanha vazia e sessão de título longo sem resumo. A variante de carga mantém a verificação de paginação e conteúdo extenso. As capturas comparáveis usam Chromium com a mesma fixture e escala em 390 e 1280 CSS px. A apresentação móvel foi emulada. O aceite comparativo e a conferência em dispositivo físico ficam pendentes. [Teste do refinamento](../../tests/e2e/phandelver-spacing.spec.ts)
 
 A regressão local inclui lint, análise de tipos, build, 5 testes unitários, 84 de integração e 63 E2E com dois workers, inclusive comparação direta com o HTML original. O aviso conhecido do Vite permanece em 520,25 kB para o maior arquivo JavaScript minificado (154,26 kB gzip).
+
+## Auditoria mobile após o PR #90
+
+A auditoria Windows em `4e2ab16` mediu a faixa de indicadores abaixo da referência por 279,5 px (320), 248 px (390) e 93 px (699 e 700). O painel de visão geral duplicava a navegação contextual ao recolher o menu, com ocultação da cópia restrita ao desktop. Atalhos de retorno, busca e captura rápida também duplicavam destinos no corpo em janelas estreitas.
+
+| ID | Aceitação |
+| --- | --- |
+| FV-M01 | Um único menu móvel, acionável por teclado, em fluxo e sem espaço residual quando recolhido. |
+| FV-M02 | Comparação direta das regiões equivalentes da visão geral com tolerância de 2 CSS px. Diferenças de conteúdo e suas consequências registradas separadamente. |
+| FV-M03 | Medição nos limites 699–701 e 899–901, nas demais larguras de auditoria e com altura reduzida. |
+| FV-M04 | Testes distinguem valores normativos locais da comparação direta com o HTML original. |
+| FV-M05 | Preservação do desktop, recuos e ações do PR #90 e proteção de alterações pendentes. |
+
+Permanecem aplicáveis FV-01 a FV-06, FV-R01 a FV-R06, PHV2-01 a PHV2-13 e os requisitos UX-G05/G07/G08.
+
+### Geometria e navegação
+
+A navegação global e os destinos da campanha usam a mesma lateral nos dois layouts. O acionador mantém o foco na expansão. O menu móvel recolhe após a mudança efetiva de tela e o foco vai ao destino. Cancelar a saída ou receber um erro ao carregar o destino mantém o menu aberto e a tela atual. Os atalhos do acervo para Busca e Anotações rápidas e o retorno duplicado da visão geral foram removidos. Ações de conteúdo, atalhos dos indicadores e retornos contextuais permanecem.
+
+Nova sessão ocupa uma linha própria até 700 px, como no HTML. Em tamanhos intermediários a data e os demais metadados podem quebrar sem empurrar a ação para outra linha. A auditoria complementar consultou as capturas anexadas de Campanhas, Sessões, Missões, Pendências, Wiki, Personagens, Informações, Anotações, Busca, Favoritos, Sobre, Anexos e telas de detalhe. A inspeção dos consumidores do shell confirmou a duplicação adicional no acervo. Os demais retornos têm finalidade contextual e os grupos de navegação das coleções representam paginação ou ações sobre registros.
+
+| Largura CSS px | Indicadores antes | Indicadores depois | Diferença descontadas as linhas de conteúdo |
+| ---: | ---: | ---: | ---: |
+| 320 | +279,5 | −26 | 0 |
+| 390 | +248 | −6,5 | 0 |
+| 699 | +93 | 0 | 0 |
+| 700 | +93 | 0 | 0 |
+| 701 | −5 | −5 | 0 |
+| 768 | +21 | +21 | 0 |
+| 899 | +58 | +21 | 0 |
+| 900 | +58 | +21 | 0 |
+| 901 | +58 | +21 | 0 |
+| 1280 | 0 | 0 | 0 |
+| 1920 | 0 | 0 | 0 |
+| 2560 | 0 | 0 | 0 |
+
+Valores em CSS px, medidos na aplicação antes e depois contra o HTML original em Chromium, com altura de 900 px e escala 1. Nos 320, 390 e 701 px, a segunda linha do rótulo exclusivo do protótipo ocupa 26 px. Os metadados reais acrescentam uma linha a 390 px (19,5 px) e em parte da faixa intermediária desktop (21 px). A tabela mantém o deslocamento absoluto visível. A comparação direta mede as distâncias entre as regiões equivalentes com tolerância de 2 px, inclusive largura e altura dos indicadores e de Sessões recentes. Nos painéis seguintes, as larguras, os eixos e os intervalos são comparáveis. As alturas de Missões, Pendências, Pessoas e Anexos variam com os registros exibidos, os estados, os títulos, os nomes de arquivo e os controles operacionais. O pacote de evidências contém as coordenadas brutas, capturas, sobreposições e imagens de diferença. A auditoria em dispositivo físico e o parecer de aceite ficam com o mantenedor.
+
+Red reproduziu a navegação duplicada e o recolhimento diante de uma falha de rede. Green removeu os destinos duplicados e moveu o recolhimento para a transição confirmada de tela. Refactor consolidou a comparação geométrica, a verificação do foco e a navegação dos testes existentes pelo menu real. Sem `PHANDELVER_REFERENCE`, o teste informa que a comparação direta ficou sem execução e roda as asserções locais de estrutura e estilo. Com a variável ativa, a comparação valida o hash original, as caixas equivalentes e os espaçamentos nas 12 larguras.
+
+### Verificação do CI do PR #90
+
+O [CI do candidato](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/46922940670) aprovou o checkout sintético `6bb0534`. A integração da App produziu `4e2ab16` com a mesma árvore. Nas consultas do commit integrado, os checks disponíveis eram `reconcile` da [publicação da App](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/46923553619). A API e a página do workflow CI ainda não listavam um run `push` para esse SHA. O workflow oficial está ativo e possui o gatilho `push` para a main, sem `workflow_dispatch`. A falta de uma execução impede reexecutar a regressão oficial para esse commit pelo procedimento atual.
+
+A regressão local aprovou lint, análise de tipos, build, 5 unitários, 84 testes de integração e 63 E2E com dois workers e `PHANDELVER_REFERENCE` ativo. A cobertura inclui as fixtures `complete` e `load`, recuos e exclusão reversível, cancelamento da navegação, recuperação de rascunhos, falhas, conflitos e reenvios.
