@@ -23,6 +23,7 @@ test('UX64-01/02: acervo explica exportação e diferencia carga de ação em pe
       await release.promise
       await route.continue()
     }, { times: 1 })
+    await page.getByRole('button', { name: 'Navegação', exact: true }).press('Enter')
     await page.getByRole('button', { name: 'Pendências', exact: true }).click()
     await expect(page.getByRole('status')).toHaveText('Carregando pendências…')
     await expect(page.getByRole('button', { name: 'Carregando pendências…' })).toHaveCount(0)

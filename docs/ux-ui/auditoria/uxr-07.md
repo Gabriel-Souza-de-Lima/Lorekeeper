@@ -167,3 +167,7 @@ O [SDD de fidelidade](../../specs/41-fidelidade-phandelver-v2.md) registra a aud
 ### Ajuste de recuos e alinhamento
 
 FV-R01 a FV-R06 cobrem ordem da lateral recolhida, recuos de listas, rodapé da exclusão reversível de sessões, auditoria transversal, responsividade e comparação com o HTML imutável. A inspeção identificou a mesma colisão de estilos em Missões, Wiki, Personagens, Busca e Lixeira. Pendências serviu de controle. O recorte técnico complementa UX-G05/G07/G08 e UX-F01/F08/F12. A UXR-07 permanece aberta para aceite visual do mantenedor. [Causas, critérios e evidências](../../specs/41-fidelidade-phandelver-v2.md#refinamento-de-alinhamento-após-o-pr-89)
+
+### Fidelidade mobile após auditoria local
+
+O parecer Windows sobre o PR #90 foi C. FV-M01 a FV-M05 cobrem a correção da navegação duplicada, as medições diretas do HTML original nas 12 larguras e a preservação das interações aprovadas. Os deslocamentos absolutos que restam decorrem das quebras do rótulo de protótipo e dos metadados operacionais. A medição os registra separadamente dos intervalos de composição. UXR-07 aguarda nova avaliação local. [Critérios, medições e limites](../../specs/41-fidelidade-phandelver-v2.md#auditoria-mobile-após-o-pr-90)

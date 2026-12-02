@@ -123,6 +123,7 @@ function App() {
   useEffect(() => {
     if (!focusDestination.current) return
     focusDestination.current = false
+    if (window.matchMedia(narrowNavigation).matches) setNavigationOpen(false)
     const heading = pageHeading.current?.querySelector<HTMLElement>('h1')
     if (heading && !pageHeading.current?.contains(document.activeElement)) {
       heading.tabIndex = -1
@@ -134,7 +135,6 @@ function App() {
     leave(() => {
       focusDestination.current = true
       setError('')
-      if (window.matchMedia(narrowNavigation).matches) setNavigationOpen(false)
       task()
     })
   }
@@ -217,14 +217,12 @@ function App() {
     })
   }
 
-  function campaignDestinations(campaign: Campaign, lateral: boolean) {
+  function campaignDestinations(campaign: Campaign) {
     const disabled = working
-    return <nav className={lateral ? 'sidebar-links' : 'actions campaign-destinations'} aria-label={`Campanha ${campaign.name}`}>
-      {lateral && <>
-        <p className="context">{campaign.name}</p>
-        <button aria-label="Visão geral" title="Visão geral" className="quiet" disabled={disabled} aria-current={view.page === 'campaign' ? 'page' : undefined}
-          onClick={() => navigate(() => void action(() => openCampaign(campaign.id)))}><NavigationIcon name="overview" /><span className="destination-label">Visão geral</span></button>
-      </>}
+    return <nav className="sidebar-links" aria-label={`Campanha ${campaign.name}`}>
+      <p className="context">{campaign.name}</p>
+      <button aria-label="Visão geral" title="Visão geral" className="quiet" disabled={disabled} aria-current={view.page === 'campaign' ? 'page' : undefined}
+        onClick={() => navigate(() => void action(() => openCampaign(campaign.id)))}><NavigationIcon name="overview" /><span className="destination-label">Visão geral</span></button>
       <button aria-label="Sessões" title="Sessões" className="quiet" disabled={disabled}
         aria-current={view.page === 'sessions' ? 'page' : view.page === 'session' ? 'location' : undefined}
         onClick={() => navigate(() => void action(() => openCampaign(campaign.id, 'sessions')))}>
@@ -272,7 +270,6 @@ function App() {
 
     return (
       <>
-        <button className="quiet dashboard-shortcut" disabled={working} onClick={() => leave(dashboard)}>Voltar ao painel</button>
         <p className="workspace-context">{campaign.name} / Visão geral</p>
         <header className="page-header campaign-overview-header">
           <div><h1>{campaign.name}</h1>
@@ -283,9 +280,10 @@ function App() {
               campaign.lastSessionDate && `Última sessão em ${displayDate(campaign.lastSessionDate)}`,
             ].filter(Boolean).join(' · ')}</p>
           </div>
-          {!locked && <button className="primary" disabled={working} onClick={() => openSession()}><NavigationIcon name="plus" />Nova sessão</button>}
+          {!locked && <div className="actions">
+            <button className="primary" disabled={working} onClick={() => openSession()}><NavigationIcon name="plus" />Nova sessão</button>
+          </div>}
         </header>
-        {!navigationOpen && campaignDestinations(campaign, false)}
         <CampaignOverview key={campaign.id} campaign={campaign} sessions={sessions} busy={working} onSession={openSession}
           onNavigate={(collection) => {
             if (collection === 'people' || collection === 'quests') return navigateWiki(campaign, collection === 'people', collection === 'quests')
@@ -429,10 +427,6 @@ function App() {
           <header className="page-header">
             <h1>Campanhas</h1>
             <div className="actions">
-              <button className="dashboard-shortcut" disabled={working}
-                onClick={() => navigate(() => setView({ page: 'quick-notes' }))}>Anotações rápidas</button>
-              <button className="dashboard-shortcut" disabled={working}
-                onClick={() => navigate(startSearch)}>Busca</button>
               <button disabled={working} onClick={() => navigate(() => setView({ page: 'text-import' }))}>Importar texto</button>
               <a className="surface-action" href="/api/export" download aria-describedby="export-purpose">Exportar acervo</a>
               <span className="visually-hidden" id="export-purpose">Exportação portátil em ZIP.</span>
@@ -500,7 +494,7 @@ function App() {
             onClick={() => navigate(() => setView({ page: 'quick-notes' }))}><NavigationIcon name="note" /><span className="destination-label">Anotações rápidas</span></button>
           <button aria-label="Favoritos" title="Favoritos" className="quiet" disabled={working} aria-current={view.page === 'favorites' ? 'page' : undefined} onClick={() => navigate(() => setView({ page: 'favorites' }))}><NavigationIcon name="favorite" /><span className="destination-label">Favoritos</span></button>
         </nav>
-        {campaignContext && campaignDestinations(campaignContext, true)}
+        {campaignContext && campaignDestinations(campaignContext)}
         <nav className="sidebar-links" aria-label="Aplicação">
           <button aria-label="Sobre" title="Sobre" className="quiet" disabled={working}
             aria-current={view.page === 'about' ? 'page' : undefined}

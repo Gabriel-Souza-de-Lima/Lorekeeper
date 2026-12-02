@@ -31,6 +31,7 @@ test('P10-03: fechar a consulta devolve o foco a Consultar conhecimento', async 
     await page.setViewportSize({ width: 320, height: 700 })
     await page.goto(origin)
     await page.getByRole('button', { name: 'Vale fictício', exact: true }).click()
+    await page.getByRole('button', { name: 'Navegação', exact: true }).click()
     await page.getByRole('button', { name: 'Informações', exact: true }).click()
     const start = page.getByRole('button', { name: 'Consultar conhecimento' })
     await start.press('Enter')
@@ -65,6 +66,7 @@ test('P10-03/13/15: conhecimento por personagem em 320 px, com reenvio e filtro'
     await page.setViewportSize({ width: 320, height: 700 })
     const enter = async () => {
       await page.getByRole('button', { name: 'Costa', exact: true }).click()
+      await page.getByRole('button', { name: 'Navegação', exact: true }).click()
       await page.getByRole('button', { name: 'Informações', exact: true }).click()
       await page.getByRole('button', { name: 'O farol anuncia o barco', exact: true }).click()
     }
