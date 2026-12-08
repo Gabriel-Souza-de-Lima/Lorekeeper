@@ -455,11 +455,11 @@ function App() {
                   onClick={() => navigate(() => void action(() => openCampaign(campaign.id)))}>
                   <span className="context">{archived ? 'Arquivada' : statusLabels[campaign.status]}</span>
                   <span className="campaign-card-title">{campaign.name}</span>
-                  <span className="campaign-card-meta">
+                  <small className="campaign-card-meta">
                     {campaign.system && `${campaign.system} · `}
                     {campaign.sessionCount} {campaign.sessionCount === 1 ? 'sessão' : 'sessões'}
                     {campaign.lastSessionDate && ` · ${displayDate(campaign.lastSessionDate)}`}
-                  </span>
+                  </small>
                 </button>
               </h2>
               {!archived && <div className="campaign-card-actions">
