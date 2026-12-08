@@ -44,6 +44,8 @@ test('FV-R01–05: faixa, recuos e ações seguem a geometria Codex', async ({ p
         if (name === 'Missões') await page.getByRole('button', { name: 'Encerradas 10' }).click()
         const rows = page.locator('main .overview-records')
         await expect(rows.getByRole('listitem').first()).toBeVisible()
+        await expect(rows.locator('.campaign-card-title').first()).toHaveCSS('font-size', width <= 700 ? '17px' : '18px')
+        await expect(rows.locator('.record-copy > small').first()).toHaveCSS('color', 'oklch(0.835 0.043 85)')
         const geometry = await rows.evaluate((list) => {
           const panel = list.closest('.panel')!.getBoundingClientRect()
           return Array.from(list.children, (row) => {

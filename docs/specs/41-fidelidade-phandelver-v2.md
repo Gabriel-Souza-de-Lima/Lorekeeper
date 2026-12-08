@@ -138,3 +138,23 @@ Nas 12 larguras, o intervalo contexto → título coincidiu nas duas telas. Fora
 Red mediu raio computado de 7 px e reproduziu o timeout de UX64-01/02 em condição controlada. Green verificou 8 px e sincronizou a abertura com o destino confirmado. Refactor reutilizou o estilo contextual já existente e restringiu o alinhamento aos títulos simples com esse contexto. UX64-01/02 e o ensaio de recuos passaram em 20 repetições cada com dois workers.
 
 A regressão local aprovou lint, análise de tipos, build, 5 testes unitários, 84 de integração e 64 E2E com dois workers e `PHANDELVER_REFERENCE` ativado. O HTML mantém o hash original. A ausência histórica do CI pós-merge em `4e2ab16` (PR #90) continua registrada separadamente. A avaliação visual definitiva permanece com o mantenedor.
+
+## Refinamento residual de estilo
+
+A auditoria local de `c3505b1` aprovou FV-F01 a FV-F05 e manteve parecer B. Os três critérios abaixo delimitam as divergências de estilo que restaram.
+
+| ID | Aceitação |
+| --- | --- |
+| FV-T01 | Títulos de registros equivalentes usam 17/22,1 CSS px até 700 px e 18/23,4 acima. |
+| FV-T02 | Metadados de Favoritos usam a cor semântica secundária do Codex. |
+| FV-T03 | Metadados de Campanhas usam o tamanho e a altura de linha computados no HTML original. |
+
+A verificação compara estilos computados nas 12 larguras da matriz. A tolerância geométrica continua reservada a posições e dimensões equivalentes.
+
+A regra de 17 px no mobile estava restrita às Sessões. Ela passou a valer para a classe compartilhada por Campanhas, Favoritos, Busca, Wiki, Personagens, Missões, Pendências e Lixeira, além dos registros de sessão. O papel tipográfico de Pessoas em destaque continua distinto, assim como os títulos de página e seção. Os metadados secundários em `small` dos registros passaram a usar `--muted`. Os estados semânticos mantêm suas cores próprias.
+
+Campanhas separou os metadados do rótulo de estado. A escala dos metadados parte da raiz de 14 px e segue a proporção de `small` da referência. A base explícita é necessária porque o cartão fica dentro de um `h2`, que ampliaria o tamanho herdado. As diferenças de distribuição por controles, conteúdo, quebras de linha e rótulos da maquete continuam fora da equivalência de estilo deste recorte.
+
+Red reproduziu 18 px no título móvel. As medições de base também registraram 12,25/18,375 px nos metadados de Campanhas e a cor principal em Favoritos. Green conferiu os estilos normativos e comparou diretamente seus valores com o HTML original. Refactor centralizou a regra móvel e a cor no papel compartilhado, preservando a sincronização, os recuos e as ações. Lint, análise de tipos, build, 5 unitários, 84 testes de integração e 64 E2E passaram com as variantes `complete` e `load`. A comparação direta local usou `PHANDELVER_REFERENCE` e o hash original.
+
+FV-T01 a FV-T03 encerram as três divergências técnicas de estilo no recorte medido. O pacote da rodada conserva medidas brutas e capturas comparáveis. O aceite visual integral e os snapshots definitivos permanecem pendentes.

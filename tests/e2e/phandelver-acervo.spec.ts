@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { createE2EServer, finishE2EServer } from '../support/e2e-server.ts'
 
-test('FV-F01–04: contexto e controles do acervo em estados representativos', async ({ page, request }) => {
+test('FV-F01–04 e FV-T01–03: contexto, tipografia e controles do acervo em estados representativos', async ({ page, request }) => {
   const app = createE2EServer(':memory:', resolve('dist'))
   try {
     const origin = await app.listen({ host: '127.0.0.1', port: 0 })
@@ -67,8 +67,31 @@ test('FV-F01–04: contexto e controles do acervo em estados representativos', a
           await expect(page.getByRole('button', { name: title, exact: true })).toBeVisible()
           await expect(page.getByLabel('Filtrar favoritos')).toHaveCSS('border-top-left-radius', '8px')
         }
+        const record = page.getByRole('button', { name: name === 'Campanhas' ? campaign : title, exact: true })
+        const recordTitle = record.locator('.campaign-card-title')
+        const metadata = record.locator(name === 'Campanhas' ? '.campaign-card-meta' : 'small')
+        await expect(recordTitle).toHaveCSS('font-size', width <= 700 ? '17px' : '18px')
+        await expect(recordTitle).toHaveCSS('line-height', width <= 700 ? '22.1px' : '23.4px')
+        if (name === 'Campanhas') {
+          await expect(metadata).toHaveCSS('font-size', '11.6667px')
+          await expect(metadata).toHaveCSS('line-height', '17.5px')
+        } else {
+          await expect(metadata).toHaveCSS('color', 'oklch(0.835 0.043 85)')
+        }
         if (reference) {
           await reference.locator('#nav .navitem[data-go="' + route + '"]').evaluate((button: HTMLButtonElement) => button.click())
+          const modelRecord = reference.locator('.record-main').filter({
+            has: reference.getByText(name === 'Campanhas' ? campaign : title, { exact: true }),
+          }).first()
+          for (const [target, model, properties] of [
+            [recordTitle, modelRecord.locator('strong'), ['font-size', 'line-height']],
+            [metadata, modelRecord.locator('small'), name === 'Campanhas' ? ['font-size', 'line-height'] : ['color']],
+          ] as const) {
+            for (const property of properties) {
+              const value = await model.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property)
+              await expect(target).toHaveCSS(property, value)
+            }
+          }
           const gap = async (ctx: typeof context, h: typeof heading) => {
             const [a, b] = await Promise.all([ctx.boundingBox(), h.boundingBox()])
             return b!.y - a!.y - a!.height
