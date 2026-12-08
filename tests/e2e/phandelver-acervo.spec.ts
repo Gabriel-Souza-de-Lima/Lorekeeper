@@ -75,6 +75,7 @@ test('FV-F01–04 e FV-T01–03: contexto, tipografia e controles do acervo em e
         if (name === 'Campanhas') {
           await expect(metadata).toHaveCSS('font-size', '11.6667px')
           await expect(metadata).toHaveCSS('line-height', '17.5px')
+          await expect(metadata).toHaveCSS('font-weight', '400')
         } else {
           await expect(metadata).toHaveCSS('color', 'oklch(0.835 0.043 85)')
         }
@@ -85,7 +86,7 @@ test('FV-F01–04 e FV-T01–03: contexto, tipografia e controles do acervo em e
           }).first()
           for (const [target, model, properties] of [
             [recordTitle, modelRecord.locator('strong'), ['font-size', 'line-height']],
-            [metadata, modelRecord.locator('small'), name === 'Campanhas' ? ['font-size', 'line-height'] : ['color']],
+            [metadata, modelRecord.locator('small'), name === 'Campanhas' ? ['font-size', 'line-height', 'font-family', 'font-weight'] : ['color']],
           ] as const) {
             for (const property of properties) {
               const value = await model.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property)
