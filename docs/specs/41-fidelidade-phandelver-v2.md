@@ -160,3 +160,5 @@ Red reproduziu 18 px no título móvel. As medições de base também registrara
 FV-T01 a FV-T03 encerram as três divergências técnicas de estilo no recorte medido. O pacote da rodada conserva medidas brutas e capturas comparáveis. O aceite visual integral e os snapshots definitivos permanecem pendentes.
 
 A revisão das capturas revelou uma segunda herança no cartão de Campanhas. A medição registrou peso 700, enquanto a referência usa 400. A regra final aplica a família de interface do Codex e peso 400 aos metadados, mantendo 11,6667/17,5 px. A comparação direta passou a exigir família e peso nas 12 larguras. A regressão completa foi repetida após esse ajuste.
+
+A [linha de base raster](42-snapshots-visuais.md) registra a aplicação aceita no PR #94. Ela complementa as verificações geométricas, de CSS e a comparação direta com o HTML original.
