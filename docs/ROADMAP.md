@@ -97,14 +97,14 @@ A [documentação de UX/UI](ux-ui/README.md) reúne a proposta revisada e o hist
 | --- | --- | --- |
 | C1-01 | Reconciliação histórica e documental registrada nesta revisão. README oficial implementado e validado. | O [PR #96](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/pull/96) integrou o README em `98aec01`. O [CI pós-merge](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/47993090856) passou. A consolidação segue o fluxo protegido. |
 | C1-02 | UXR-07 concluída como etapa de produto. | O mantenedor aceitou a interface de `473fe2c` após o PR #94. [Aceite e limites](ux-ui/auditoria/uxr-07.md#aceite-visual-do-mantenedor). |
-| C1-03 | Linha de base raster estabelecida e validada localmente. | [Matriz, execução canônica e evidências](specs/42-snapshots-visuais.md). A integração dos binários segue revisão específica e CI obrigatório. |
+| C1-03 | Concluída. Linha de base raster com 27 snapshots integrada em `03510ad` após revisão e aceite do mantenedor. | [PR #98](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/pull/98) · [Matriz, execução canônica e evidências](specs/42-snapshots-visuais.md). |
 | P11 | Especificação documental autorizada. Implementação aguardando aprovação própria. | Arquivar e restaurar anotações rápidas, inclusive encaminhadas, com a mesma identidade e relações. A `main` auditada e os PRs abertos ainda carecem da nova especificação e da implementação. O [contrato atual](specs/07-captura-de-anotacoes-rapidas.md) cobre captura e encaminhamento. O SDD deve detalhar disponibilidade por superfície, concorrência, migração, busca, exportação e backup. |
 | C1-04 | Auditoria de desempenho adiada dentro da consolidação. | Medir bundles, carregamento inicial, navegação em campanhas extensas, FTS, memória, mobile e rede privada. Usar as [fixtures Phandelver V2](specs/40-phandelver-v2.md) e acordar ambiente, cenários e critérios antes de executar. O aviso de bundle é um dado da compilação. Diagnóstico de defeito depende de medições. |
 | C1-05 | Consolidação de manuais parcialmente atendida por README e guias existentes. | Organizar utilização, instalação e atualização, operação, backup e recuperação. Usar [README](../README.md), [desenvolvimento](DEVELOPMENT.md) e [restauração](specs/19-backup-externo.md). Aprovar o recorte antes de editar. |
 | C1-06 | Versionamento e releases previstos como entrega própria. | Definir a política a partir do estado real do produto e aprová-la antes de criar uma release. |
 | C1-07 | Preparação da primeira release estável aguardando decisão. | Após a política, decidir quais validações e manuais serão exigidos para o lançamento. Versão e data permanecem em aberto. |
 
-Após a integração dos snapshots definitivos da UXR-07, a próxima entrega autorizada é a elaboração documental da nova P11. A aprovação dessa especificação precede a implementação. Desempenho, manuais, versionamento e release dependem de recorte e autorização próprios.
+Com a C1-03 concluída, a próxima entrega autorizada é a elaboração documental da nova P11. A aprovação dessa especificação precede a implementação. Desempenho, manuais, versionamento e release dependem de recorte e autorização próprios.
 
 ## Ciclo 2 — Expansão funcional
 
@@ -136,6 +136,7 @@ As propostas abaixo recuperam o planejamento pós-MVP. A ordem será decidida se
 | V-05 | Implantação operacional em Linux adiada. CI Linux comprova execução automatizada. O ensaio de host I2-07 foi relatado em Windows. | Depende de necessidade real de implantação Linux, incluindo serviço, permissões, rede e recuperação após reinício. [I2-07](specs/06-ensaio-de-acesso-privado.md). |
 | V-06 | Piloto I4 com evidência automatizada e uso operacional relatado. I4-04c carece de encerramento documental para a cobertura em dispositivos e tarefas. | Confirmar quais partes do roteiro foram exercitadas e quais são necessárias para fechar o ensaio. [Piloto I4](specs/20-piloto-responsivo.md). |
 | V-07 | Ausência histórica do CI pós-merge do PR #90 para `4e2ab16`. | Registrar como lacuna daquele commit. O CI do candidato passou e os checks de reconciliação são de outro workflow. [Registro histórico](specs/41-fidelidade-phandelver-v2.md#verificação-do-ci-do-pr-90). |
+| V-08 | Execução automatizada dos snapshots raster no CI, atividade complementar a avaliar. | A linha de base de C1-03 roda sob demanda no ambiente canônico. A automação depende de avaliação da reprodução desse ambiente no CI e de autorização específica do mantenedor. [Estratégia raster](specs/42-snapshots-visuais.md#ambiente-e-execução). |
 
 O aceite visual encerra a etapa de produto. As evidências complementares continuam rastreáveis por critério. O estabelecimento da linha de base fecha o recorte técnico de regressão visual, e os requisitos da primeira release serão decididos em C1-06 e C1-07.
 
