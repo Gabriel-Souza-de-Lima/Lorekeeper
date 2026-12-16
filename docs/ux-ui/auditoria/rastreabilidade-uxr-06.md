@@ -64,4 +64,4 @@ Este roteiro originou o [relatório de validação UXR-07](uxr-07.md), com a mat
 4. **Aceite e aplicabilidade.** Comparar a interface implementada com o Codex aprovado. Registrar acessibilidade A/AA por página e processo, exceções e resultados desconhecidos. Registrar avaliação do mantenedor separadamente da automação.
 5. **Desempenho.** Comparar o build e os fluxos de escrita e consulta com as medições da UXR-06.4. Decidir sobre otimização somente se houver impacto percebido ou medido. Preservar o limiar do aviso e comparar com ambiente e parâmetros equivalentes.
 
-A exclusão de anotações rápidas e a exclusão definitiva de sessões ficam na P11, depois do ciclo de UX/UI.
+O [aceite visual](uxr-07.md#aceite-visual-do-mantenedor) encerra a etapa de produto. As limitações de evidência da matriz continuam aplicáveis. O [roadmap](../../ROADMAP.md) registra a nova P11 de arquivamento reversível e a suspensão da exclusão definitiva de sessões.

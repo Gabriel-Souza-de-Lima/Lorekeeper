@@ -25,7 +25,7 @@ PostgreSQL gerenciado faria sentido se o alvo exigisse várias instâncias ou of
 
 ## Módulos e navegação
 
-A interface chama uma API autenticada. Os módulos de campanhas, documentos, links e tags, busca e recuperação compartilham a mesma instância de SQLite. O servidor valida relações e versões antes de gravar. O cliente mantém o estado da interface e os rascunhos pendentes. A API consulta diretamente o banco para leitura entre dispositivos.
+A interface chama a API da instância pessoal. O servidor escuta em loopback e o acesso entre dispositivos usa a rede privada autorizada. Os módulos de campanhas, documentos, links e tags, busca e recuperação compartilham a mesma instância de SQLite. O servidor valida relações e versões antes de gravar. O cliente mantém o estado da interface e os rascunhos pendentes. A API consulta diretamente o banco para leitura entre dispositivos.
 
 A navegação principal oferece Dashboard, Campanhas, Personagens, Anotações rápidas, Busca e Configurações. Dentro de cada campanha, a Visão geral reúne resumo, últimas sessões e missões abertas, seguida de Sessões e Wiki com filtros por tipo. A busca abre o documento no contexto da campanha. O editor de sessão ocupa a área principal, com estado de gravação sempre visível e acesso aos vínculos. A interface usa português brasileiro e tema escuro responsivo.
 
@@ -63,7 +63,7 @@ Uma sessão nova começa como rascunho local com UUID estável. O primeiro **Sal
 
 ## Busca e recuperação
 
-SQLite FTS5 usa um índice derivado com título e corpo, com tokenizer `unicode61` configurado para busca sem distinguir acentos na escrita em português. Priorizar título no ranking e consultar termos normalizados com SQL parametrizado e sintaxe FTS construída a partir de termos tratados. Aplicar filtros de campanha, categoria e tags sobre metadados relacionais. Permitir selecionar campanhas arquivadas na busca. Retornar trechos com destaque renderizado como texto seguro e links para o documento. O índice pode ser reconstruído a partir das tabelas de origem. A navegação rápida usa consulta por prefixo no mesmo índice. As marcações de favoritos ficam separadas do conteúdo e da versão de edição dos documentos. Busca do acervo offline e indexação de anexos entram depois.
+SQLite FTS5 usa um índice derivado com título e corpo, com tokenizer `unicode61` configurado para busca sem distinguir acentos na escrita em português. Priorizar título no ranking e consultar termos normalizados com SQL parametrizado e sintaxe FTS construída a partir de termos tratados. Aplicar filtros de campanha, categoria e tags sobre metadados relacionais. Permitir selecionar campanhas arquivadas na busca. Retornar trechos com destaque renderizado como texto seguro e links para o documento. O índice pode ser reconstruído a partir das tabelas de origem. A busca oferece consulta por prefixo no mesmo índice. O Phandelver V2 substituiu a navegação rápida por destinos independentes de Busca e Favoritos. As marcações de favoritos ficam separadas do conteúdo e da versão de edição dos documentos. Busca do acervo offline e indexação de anexos entram depois.
 
 O exportador gera ZIP com Markdown em UTF-8 e JSON versionado com IDs, metadados, relações e revisões. Gerar os dados a partir de uma leitura consistente e documentar o formato. A importação inicial de texto confirma uma sessão pelo fluxo de criação e preserva a proveniência. [Importação de texto](specs/31-importacao-de-texto.md)
 

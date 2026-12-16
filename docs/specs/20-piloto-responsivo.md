@@ -1,6 +1,6 @@
 # I4-04 — Interface responsiva e ensaio do piloto
 
-- **Estado** — ensaiada localmente; validação operacional no host pendente.
+- **Estado** — ensaio automatizado concluído. Uso operacional relatado. Encerramento documental de I4-04c pendente.
 - **Objetivo** — registrar e recuperar uma sessão usando uma tela estreita e uma instância restaurada.
 - **Rastreabilidade** — MVP-04, MVP-05, MVP-11 e MVP-12.
 
@@ -26,3 +26,7 @@ O ensaio automatizado usa somente dados fictícios e dois contextos Chromium. O 
 3. No host, configure a execução diária e verifique o volume externo antes de gerar a cópia. Registre horário, resultado e destino da execução, sem registrar o conteúdo da chave. [Procedimento](19-backup-externo.md#operação)
 4. Restaure em um arquivo novo e meça o tempo até a instância isolada responder. Consulte a campanha, a sessão, o histórico, os vínculos e a busca. Anote o tempo e o dispositivo usado.
 5. Valide o fluxo em tela estreita e confira se uma execução agendada criou uma cópia real no volume externo. Registre os resultados antes de iniciar o piloto com o acervo real.
+
+## Relato operacional do mantenedor
+
+O cadastramento operacional foi concluído e validado com apoio local. O backup agendado foi corrigido e executado com sucesso antes e depois do cadastramento. Cópias externas criptografadas passaram por restauração isolada e verificação de integridade. O relato é evidência do uso operacional informado. Os ensaios automatizados acima verificam o software com dados fictícios. A cobertura específica de dispositivos e tarefas de I4-04c permanece em avaliação.

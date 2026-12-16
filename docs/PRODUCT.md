@@ -333,6 +333,8 @@ Essa tela deve funcionar como uma preparação rápida para voltar ao contexto d
 
 ## 5. Funcionalidades futuras
 
+O [roadmap vigente](ROADMAP.md) registra o estado das propostas desta seção. Preservação narrativa por padrão. Operações reversíveis sempre que possível. Operações irreversíveis somente quando necessárias e explicitamente solicitadas.
+
 As funcionalidades abaixo devem ser consideradas na arquitetura, mas não precisam fazer parte da primeira versão.
 
 ### 5.1. Assistente de IA contextual

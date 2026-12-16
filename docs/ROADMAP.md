@@ -1,15 +1,15 @@
 # Roadmap do Lorekeeper
 
-A implementação começa após a revisão da [arquitetura](ARCHITECTURE.md) e do [escopo do MVP](MVP.md). Cada incremento termina com um fluxo que pode ser exercitado antes de avançar.
+Este documento reúne o planejamento vigente e o histórico das entregas. As propostas futuras dependem de aprovação específica. Consulte a [arquitetura](ARCHITECTURE.md), o [MVP](MVP.md) e o [protocolo de continuidade](DEVELOPMENT.md#protocolo-de-continuidade).
 
 ## Incrementos do MVP
 
 | Ordem | Entrega | Verificação para avançar |
 | --- | --- | --- |
-| 1 | Campanhas e editor de sessões. Estrutura web, banco com migrações, dashboard, criação e arquivamento, sessões e Markdown com a política inicial de gravação automática, substituída pela confirmação explícita nas sessões existentes. | Criar uma campanha, escrever duas sessões, reiniciar o processo com o mesmo volume e reabrir os textos. Testar migração, isolamento entre campanhas e gravação condicionada à versão. Usar dados de teste nesta etapa. |
+| 1 — implementado e validado | Campanhas e editor de sessões. Estrutura web, banco com migrações, dashboard, criação e arquivamento, sessões e Markdown com a política inicial de gravação automática, substituída pela confirmação explícita nas sessões existentes. | Criar uma campanha, escrever duas sessões, reiniciar o processo com o mesmo volume e reabrir os textos. Testar migração, isolamento entre campanhas e gravação condicionada à versão. Usar dados de teste nesta etapa. |
 | 2 — concluído | Integridade do editor e acesso em dois dispositivos. Rascunhos locais, reenvio idempotente, histórico, resolução de conflitos e implantação privada. | Usar dois contextos de navegador e os computadores de jogo. Testar perda de conexão, perda da resposta após a gravação, fechamento com rascunho confirmado e duas abas com edições concorrentes. Verificar bloqueio do acesso externo. |
-| 3 | Caixa de entrada, wiki e busca. Notas rápidas, cadastro básico das entidades, tags, vínculos, backlinks e busca global. | Anotar uma descoberta, vincular um NPC, recuperar a sessão pela busca e confirmar o isolamento de campanhas homônimas. Verificar o estado do índice após edição, arquivamento e restauração de texto. |
-| 4 | Portabilidade e piloto pessoal. Exportação, rotina de backup com cópia externa, ensaio de restauração e revisão da interface responsiva. | Restaurar em instância separada e completar o fluxo de criação de campanha, registro de sessões, troca de computador e busca. Medir tempo de restauração e só então iniciar o uso com o acervo real. |
+| 3 — implementado e validado | Caixa de entrada, wiki e busca. Notas rápidas, cadastro básico das entidades, tags, vínculos, backlinks e busca global. | Anotar uma descoberta, vincular um NPC, recuperar a sessão pela busca e confirmar o isolamento de campanhas homônimas. Verificar o estado do índice após edição, arquivamento e restauração de texto. |
+| 4 — implementado com validação complementar | Portabilidade e piloto pessoal. Exportação, rotina de backup com cópia externa, ensaio de restauração e revisão da interface responsiva. | Restaurar em instância separada e completar o fluxo de criação de campanha, registro de sessões, troca de computador e busca. Medir tempo de restauração e só então iniciar o uso com o acervo real. |
 
 ## Aceite do Incremento 2
 
@@ -42,26 +42,21 @@ A implementação começa após a revisão da [arquitetura](ARCHITECTURE.md) e d
 
 - O comando de cópia verifica a integridade do SQLite e permite ensaiar a restauração em outra instância. [Especificação](specs/18-backup-sqlite.md)
 
-- A CLI gera e recupera cópias externas criptografadas. A especificação define frequência diária e retenção. A configuração no host e o ensaio em volume externo real ficam para o piloto. [Especificação](specs/19-backup-externo.md)
+- A CLI gera e recupera cópias externas criptografadas. A especificação define frequência diária e retenção. A implementação foi verificada com restauração isolada. O relato do uso operacional está registrado no piloto. [Especificação](specs/19-backup-externo.md)
 
-- O ensaio automatizado registra em tela estreita, restaura uma cópia criptografada e recupera a sessão pela busca em outro contexto. A execução nos dispositivos e no volume externo reais está pendente. [Roteiro do piloto](specs/20-piloto-responsivo.md)
+- O ensaio automatizado registra em tela estreita, restaura uma cópia criptografada e recupera a sessão pela busca em outro contexto. O encerramento documental do piloto depende de confirmar a cobertura restante de I4-04c. [Roteiro do piloto](specs/20-piloto-responsivo.md)
 
 ## Controle de sessões
 
 - SC-01 separa revisão textual da versão de concorrência. SC-02 adiciona confirmação explícita no editor de sessões existentes. SC-03 cria a sessão no primeiro Salvar. SC-04 disponibiliza a lixeira reversível e filtra sessões excluídas das consultas e exportações normais. [Critérios](specs/22-salvamento-manual.md)
 
-## Depois do MVP
-
-1. **Offline e PWA.** Disponibilizar campanhas selecionadas no dispositivo, abrir o aplicativo sem rede, ampliar a fila para mais operações e evoluir a busca local. Validar cache, migrações com pendências, limites de armazenamento e atualização do service worker durante uma edição.
-2. **Organização de campanhas.** Acrescentar facções, itens, linha do tempo real e ficcional, pendências próprias e preparação de sessão. Registrar origem, grau de certeza e perspectiva de jogador ou personagem, preservando afirmações anteriores quando forem corrigidas. Evoluir a apresentação do histórico, atalhos e links por nome.
-3. **Arquivos, importação e regras.** Incorporar imagens, capas e anexos com backup que inclua os arquivos. Importar TXT, Markdown, PDF e dados exportados de outras ferramentas, com origem e revisão prévia. Criar a biblioteca de regras da casa e distinguir D&D 5e 2014 de 2024, respeitando as licenças das fontes. Avaliar integrações diretas com Google Drive e Discord depois de validar o fluxo de importação.
-4. **Grafo e assistência opcional.** Usar os vínculos existentes para visualização do grafo. Avaliar resumos e consultas com IA apenas com fontes citadas, separação entre fatos e hipóteses, originais preservados e confirmação explícita para qualquer alteração sugerida.
-
 ## Pós-MVP — Organização e experiência de campanha
+
+P1 a P10-B foram implementadas e validadas nos recortes abaixo. P9 conserva Favoritos, com a localização rápida substituída no Phandelver V2.
 
 | Ordem | Entrega | Validação |
 | --- | --- | --- |
-| P1 | Retomar campanha com sessões e vínculos já registrados. | Navegação, vazio, lixeira, isolamento e rascunhos. [Especificação](specs/24-retomar-campanha.md) |
+| P1 | Retomar campanha com sessões e vínculos já registrados. O Phandelver V2 atualizou a apresentação. | Navegação, vazio, lixeira, isolamento e rascunhos. [Especificação](specs/24-retomar-campanha.md) |
 | P2 | Pendências, pistas e perguntas com histórico de estado. | Cadastro, vínculos, consulta contextual e complemento do painel P1. [Especificação](specs/25-pendencias.md) |
 | P3 | Selecionar e criar entidades no editor com `[[Nome]]`. | Cancelamento preserva texto e confirmação usa IDs estáveis. [Especificação](specs/26-referencias-durante-a-escrita.md) |
 | P4 | Templates opcionais de sessão. | Aplicação local e confirmação para substituir texto. [Especificação](specs/27-modelos-de-sessao.md) |
@@ -69,7 +64,7 @@ A implementação começa após a revisão da [arquitetura](ARCHITECTURE.md) e d
 | P6 | Edição de pendências. | Confirmar, cancelar e resolver conflitos sem perder histórico. [Especificação](specs/29-edicao-de-pendencias.md) |
 | P7 | Resumo de sessão e destaques escritos pelo usuário. | Preservar salvamento manual, retomada e portabilidade. [Especificação](specs/30-resumo-de-sessao.md) |
 | P8 | Importação de TXT e Markdown. | Prévia, confirmação, idempotência e busca. [Especificação](specs/31-importacao-de-texto.md) |
-| P9 | Navegação rápida e favoritos. | Teclado, foco, rascunhos e persistência. [Especificação](specs/32-navegacao-rapida.md) |
+| P9 | Favoritos, Busca e histórico da navegação rápida. | Teclado, foco, rascunhos e persistência. [Especificação](specs/32-navegacao-rapida.md) |
 | P10-A | Fatos, rumores e evidências. | [Especificação e evidências](specs/33-fatos-rumores-e-teorias.md). |
 | P10-B | Perspectivas e conhecimento dos personagens. | [Especificação e evidências](specs/34-perspectivas-e-conhecimento.md). |
 
@@ -77,7 +72,7 @@ A implementação começa após a revisão da [arquitetura](ARCHITECTURE.md) e d
 
 P6–P9 foram integrados com validação pós-merge. O acervo existente foi verificado com migrações aditivas V12–V15 em bancos temporários, usando testes de preservação, integridade e rollback. A importação inicial tem sessão como destino editável e limite de 512 KiB em UTF-8. O resumo e os destaques são escritos pelo usuário, e os favoritos incluem sessões e páginas da wiki.
 
-A P10 encerrou o ciclo técnico com os 16 critérios aprovados na validação automatizada local do Windows, incluindo as regressões de foco de P10-14 e P10-03. A avaliação humana da experiência permanece pendente. Qualquer planejamento da reformulação visual depende de autorização explícita do mantenedor. [P10-A](specs/33-fatos-rumores-e-teorias.md#aceite-local-no-windows) · [P10-B](specs/34-perspectivas-e-conhecimento.md#aceite-local-no-windows)
+A P10 encerrou o ciclo técnico com os 16 critérios aprovados na validação automatizada local do Windows, incluindo as regressões de foco de P10-14 e P10-03. A avaliação automatizada da P10 e o aceite visual posterior são evidências distintas. [P10-A](specs/33-fatos-rumores-e-teorias.md#aceite-local-no-windows) · [P10-B](specs/34-perspectivas-e-conhecimento.md#aceite-local-no-windows)
 
 ## Ciclo de UX/UI
 
@@ -89,15 +84,76 @@ A [documentação de UX/UI](ux-ui/README.md) reúne a proposta revisada e o hist
 | UXR-02 | Auditoria independente | Concluído |
 | Revisão do mantenedor | Aprovação dos requisitos para a UXR-03 | Concluído |
 | UXR-03 | [Auditoria da interface existente](ux-ui/auditoria/uxr-03.md) | Concluída com pendências de validação humana e em dispositivos reais |
-| UXR-04 | [Arquitetura de informação e prototipação](ux-ui/prototipos/README.md) | Entregue para avaliação do mantenedor |
+| UXR-04 | [Arquitetura de informação e prototipação](ux-ui/prototipos/README.md) | Propostas entregues. Os padrões selecionados orientaram a UXR-05 e a UXR-06 |
 | UXR-05 | [Consolidação da experiência e refinamento visual](ux-ui/prototipos/uxr-05.md) | Concluída. [Codex e decisões de experiência aprovados](ux-ui/design-system-codex.md) |
 | UXR-06 | [Implementação incremental com SDD/TDD](ux-ui/design-system-codex.md#divisão-proposta-da-uxr-06) | [UXR-06.1](specs/35-uxr-06-1-fundamentos-codex.md) implementada e refinada com auditoria no Windows. Refinamento aprovado pelo mantenedor. [UXR-06.2](specs/36-uxr-06-2-escrita-e-recuperacao.md) e [UXR-06.3](specs/37-uxr-06-3-busca-wiki-perspectivas.md) aprovadas pelo mantenedor. [UXR-06.4](specs/38-uxr-06-4-superficies-e-regressao.md) aprovada tecnicamente pelo mantenedor |
-| UXR-07 | [Validação e aceite final](ux-ui/auditoria/uxr-07.md) | [Refinamento após avaliação humana](specs/39-uxr-07-refinamento.md). Aceite final e validação em dispositivos reais aguardam o mantenedor |
-| Phandelver V2 | [A–D](specs/40-phandelver-v2.md) | Evidências técnicas de A–D registradas. A validação humana permanece aberta |
-| Fidelidade visual V2 | [FV-01 a FV-06](specs/41-fidelidade-phandelver-v2.md) | Evidência de comparação disponível para aceite humano |
+| UXR-07 | [Validação e aceite final](ux-ui/auditoria/uxr-07.md) | [Refinamento após avaliação humana](specs/39-uxr-07-refinamento.md). Concluída como etapa de produto. [Aceite visual do mantenedor](ux-ui/auditoria/uxr-07.md#aceite-visual-do-mantenedor) |
+| Phandelver V2 | [A–D](specs/40-phandelver-v2.md) | Implementado e aceito visualmente, com validações complementares registradas abaixo |
+| Fidelidade visual V2 | [FV-01 a FV-06](specs/41-fidelidade-phandelver-v2.md) | Comparações geométricas e de estilo registradas até FV-T03. Snapshots definitivos aguardam estabelecimento |
 
-### Propostas funcionais após o ciclo de UX/UI
+## Ciclo 1 — Consolidação do produto
 
-P11 é uma proposta a especificar e aprovar em dois recortes independentes. Um recorte permitiria excluir anotações rápidas, inclusive após encaminhamento à campanha. O outro permitiria excluir definitivamente sessões já presentes na lixeira.
+| ID | Entrega e estado | Origem e condição para avançar |
+| --- | --- | --- |
+| C1-01 | Reconciliação histórica e documental registrada nesta revisão. README oficial implementado e validado. | O [PR #96](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/pull/96) integrou o README em `98aec01`. O [CI pós-merge](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/47993090856) passou. A consolidação segue o fluxo protegido. |
+| C1-02 | UXR-07 concluída como etapa de produto. | O mantenedor aceitou a interface de `473fe2c` após o PR #94. [Aceite e limites](ux-ui/auditoria/uxr-07.md#aceite-visual-do-mantenedor). |
+| C1-03 | Snapshots definitivos autorizados e aguardando estabelecimento. | Capturar a versão aprovada com fixture, navegador, fontes, escala e viewports reproduzíveis. Vincular à regressão e encaminhar os binários para a revisão específica prevista no [protocolo](DEVELOPMENT.md#publicação-com-github-app). [Evidências anteriores](specs/41-fidelidade-phandelver-v2.md). |
+| P11 | Especificação documental autorizada. Implementação aguardando aprovação própria. | Arquivar e restaurar anotações rápidas, inclusive encaminhadas, com a mesma identidade e relações. A `main` auditada e os PRs abertos ainda carecem da nova especificação e da implementação. O [contrato atual](specs/07-captura-de-anotacoes-rapidas.md) cobre captura e encaminhamento. O SDD deve detalhar disponibilidade por superfície, concorrência, migração, busca, exportação e backup. |
+| C1-04 | Auditoria de desempenho adiada dentro da consolidação. | Medir bundles, carregamento inicial, navegação em campanhas extensas, FTS, memória, mobile e rede privada. Usar as [fixtures Phandelver V2](specs/40-phandelver-v2.md) e acordar ambiente, cenários e critérios antes de executar. O aviso de bundle é um dado da compilação. Diagnóstico de defeito depende de medições. |
+| C1-05 | Consolidação de manuais parcialmente atendida por README e guias existentes. | Organizar utilização, instalação e atualização, operação, backup e recuperação. Usar [README](../README.md), [desenvolvimento](DEVELOPMENT.md) e [restauração](specs/19-backup-externo.md). Aprovar o recorte antes de editar. |
+| C1-06 | Versionamento e releases previstos como entrega própria. | Definir a política a partir do estado real do produto e aprová-la antes de criar uma release. |
+| C1-07 | Preparação da primeira release estável aguardando decisão. | Após a política, decidir quais validações e manuais serão exigidos para o lançamento. Versão e data permanecem em aberto. |
 
-A futura especificação deve definir confirmação explícita, concorrência e isolamento entre campanhas, destino do histórico e das revisões e integridade referencial de backlinks, tags, pendências, informações, evidências e perspectivas. Deve tratar anexos compartilhados, índice de busca, rascunhos e reenvios pendentes, além dos efeitos em exportação, backup e restauração. A implementação fica para depois do ciclo de UX/UI e depende de autorização própria.
+A próxima entrega autorizada é estabelecer os snapshots definitivos da UXR-07. A elaboração documental da nova P11 também foi autorizada. A aprovação dessa especificação precede a implementação. Desempenho, manuais, versionamento e release dependem de recorte e autorização próprios.
+
+## Ciclo 2 — Expansão funcional
+
+As propostas abaixo recuperam o planejamento pós-MVP. A ordem será decidida segundo necessidades de uso e autorização do mantenedor.
+
+| ID | Proposta e estado | Base entregue e escopo restante |
+| --- | --- | --- |
+| C2-01 | Offline e PWA adiados. | [IndexedDB, rascunhos e reenvio](specs/04-integridade-do-editor.md) protegem fluxos específicos. Restam abertura a frio offline, instalação, campanhas selecionadas no dispositivo, fila ampliada, busca local, cache e atualização de service worker. Exigir estratégia para conflitos, migrações e alterações pendentes. [Arquitetura](ARCHITECTURE.md#salvamento-e-sincronização). |
+| C2-02 | Organização avançada parcialmente atendida. | A [wiki](specs/10-cadastro-da-wiki.md), o catálogo de sessões, as [pendências](specs/25-pendencias.md), [informações](specs/33-fatos-rumores-e-teorias.md) e [perspectivas](specs/34-perspectivas-e-conhecimento.md) já organizam entidades, preparação e histórico. Facções e itens estruturados, linhas do tempo real e ficcional, preparação dedicada e evolução do histórico dependem de necessidades demonstradas. [Produto](PRODUCT.md). |
+| C2-03 | Grafo adiado. | [Vínculos, menções e backlinks](specs/13-mencoes-markdown.md) já sustentam navegação textual. A proposta é visualizar e percorrer relações narrativas sobre os dados existentes. A adequação da persistência será avaliada quando houver escopo aprovado. |
+| C2-04 | Arquivos e importações avançadas parcialmente atendidos. | [Anexos de imagem e PDF](specs/28-anexos.md) e [importação TXT/Markdown](specs/31-importacao-de-texto.md) com prévia e origem estão disponíveis. Extração de PDF, importadores para outras ferramentas, capas e outras evoluções de arquivos aguardam escopo. Preservar fonte e revisão prévia. |
+| C2-05 | Biblioteca de regras adiada. | Metadados de sistema e versão identificam campanhas. A biblioteca prevê regras da casa, organização e consulta, distinção entre D&D 5e 2014 e 2024 e registro de origem e licença. [Proposta de produto](PRODUCT.md#55-biblioteca-pessoal-de-regras). |
+
+## Ciclo 3 — Integrações e inteligência
+
+| ID | Proposta opcional sujeita à aprovação | Condição para avançar |
+| --- | --- | --- |
+| C3-01 | Google Drive e Discord. | Avaliar benefício depois dos fluxos de importação, com revisão de privacidade, custo, manutenção e dependência externa. [Produto](PRODUCT.md). |
+| C3-02 | Consultas em linguagem natural, resumos, descoberta de relações e auxílio à organização. | Avaliar sobre o acervo existente. O uso pleno do Lorekeeper continua independente de IA e serviços externos. Assistência indica as fontes, distingue fatos, relatos e hipóteses, preserva originais e exige confirmação explícita para alterações. [Produto](PRODUCT.md#51-assistente-de-ia-contextual). |
+
+## Validações complementares
+
+| ID | Estado e evidência | Condição e relação com o ciclo |
+| --- | --- | --- |
+| V-01 | Android físico com Chrome, retrato, paisagem, teclado virtual e toque ainda sem evidências específicas. Há verificações em Chromium emulado. | Complementar ao aceite visual. Ensaiar em dispositivo real quando disponível. [Auditoria UXR-07](ux-ui/auditoria/uxr-07.md). |
+| V-02 | TalkBack, leitores de tela no Windows, conformidade integral WCAG 2.2 AA e usabilidade por tarefas seguem com cobertura parcial ou sem evidência específica. | Complementares. O mantenedor ainda precisa decidir quais tarefas e evidências serão condições da primeira release. [Matriz](ux-ui/auditoria/rastreabilidade-uxr-06.md). |
+| V-03 | Desempenho em acervos extensos aguardando auditoria. Fixtures de carga exercitam fluxos e paginação. | Vinculado a C1-04, com cenários e métricas a aprovar. |
+| V-04 | Snapshots definitivos aguardando consolidação. A comparação direta já roda localmente com o HTML original via `PHANDELVER_REFERENCE`. CI executa as asserções locais, com comparação direta pendente de fornecimento autorizado do HTML. | Snapshots integram C1-03. Incluir a referência no CI é uma decisão separada sobre disponibilidade e direitos de distribuição. Preservar o hash original. [Fidelidade](specs/41-fidelidade-phandelver-v2.md). |
+| V-05 | Implantação operacional em Linux adiada. CI Linux comprova execução automatizada. O ensaio de host I2-07 foi relatado em Windows. | Depende de necessidade real de implantação Linux, incluindo serviço, permissões, rede e recuperação após reinício. [I2-07](specs/06-ensaio-de-acesso-privado.md). |
+| V-06 | Piloto I4 com evidência automatizada e uso operacional relatado. I4-04c carece de encerramento documental para a cobertura em dispositivos e tarefas. | Confirmar quais partes do roteiro foram exercitadas e quais são necessárias para fechar o ensaio. [Piloto I4](specs/20-piloto-responsivo.md). |
+| V-07 | Ausência histórica do CI pós-merge do PR #90 para `4e2ab16`. | Registrar como lacuna daquele commit. O CI do candidato passou e os checks de reconciliação são de outro workflow. [Registro histórico](specs/41-fidelidade-phandelver-v2.md#verificação-do-ci-do-pr-90). |
+
+O aceite visual encerra a etapa de produto. As evidências complementares continuam rastreáveis por critério. O estabelecimento da linha de base fecha o recorte técnico de regressão visual, e os requisitos da primeira release serão decididos em C1-06 e C1-07.
+
+## Uso e manutenção operacional
+
+O mantenedor relatou que o cadastramento de uma campanha de uso real foi concluído e validado com apoio local. A rotina de backup agendado foi corrigida e executada com sucesso antes e depois do cadastramento. As cópias externas criptografadas passaram por restauração isolada e verificação de integridade. O repositório oferece evidência direta da implementação e dos ensaios com fixtures. Os resultados no ambiente operacional vêm do relato do mantenedor. [Piloto](specs/20-piloto-responsivo.md) · [Backup](specs/19-backup-externo.md).
+
+A manutenção recorrente cobre disponibilidade do servidor, execução de backups, verificação de cópias externas, ensaios de restauração, atualização segura, preservação em migrações e investigação de falhas. A periodicidade dessas atividades é independente do estado de conclusão das funcionalidades.
+
+## Decisões substituídas, suspensas e fora do escopo
+
+| Decisão | Estado e origem |
+| --- | --- |
+| Exclusão de notas rápidas | Substituída por arquivamento reversível na nova P11, conforme decisão do mantenedor. |
+| Exclusão definitiva de sessões | Suspensa sem previsão. A proposta anterior da P11 fica registrada no histórico. [Controle de sessões](specs/21-controle-de-sessoes.md). |
+| Exclusão definitiva generalizada | Fora do escopo atual. Necessidades de privacidade ou armazenamento exigem nova especificação e aprovação. |
+| Navegação rápida por Ctrl+K | Substituída por Busca e Favoritos independentes no Phandelver V2. [Histórico P9](specs/32-navegacao-rapida.md) · [PHV2-07](specs/40-phandelver-v2.md). |
+| Filtros temporais na visão geral e Momento da campanha | Fora da composição vigente da visão geral definida pelo Phandelver V2. A recuperação por Busca e a consulta ao catálogo de sessões continuam disponíveis. O mantenedor excluiu expressamente o seletor, os filtros temporais globais e o condicionamento das informações a uma sessão selecionada ao aprovar a implementação definitiva do V2. [Composição atual](specs/40-phandelver-v2.md). |
+| Colaboração multiusuário, cadastro público, monetização, fichas completas e VTT | Fora do escopo atual do produto pessoal. [Produto](PRODUCT.md#2-escopo-e-restrições). |
+| IA obrigatória | Fora do escopo. Assistência opcional permanece no Ciclo 3. [Produto](PRODUCT.md#51-assistente-de-ia-contextual). |
+| Integração protegida após CI como nova política | Proposta arquivada pelo mantenedor conforme o PR #70. [Registro histórico](specs/proposta-integracao-apos-ci.md). |
