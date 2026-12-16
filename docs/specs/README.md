@@ -7,10 +7,14 @@ Comece pelos comportamentos do incremento. Inclua os casos em que a operação f
 As especificações de campanhas e sessões serão as primeiras antes do código da aplicação.
 
 
-## Propostas P10
+## Entregas P10
 
 - [P10-A — Fatos, rumores e evidências](33-fatos-rumores-e-teorias.md)
 - [P10-B — Perspectivas e conhecimento dos personagens](34-perspectivas-e-conhecimento.md)
+
+## P11
+
+A elaboração da nova P11 foi autorizada. O [roadmap](../ROADMAP.md#ciclo-1--consolidação-do-produto) registra arquivamento reversível, escopo e dependências até que exista especificação própria aprovada.
 
 ## Requisitos transversais de UX/UI
 

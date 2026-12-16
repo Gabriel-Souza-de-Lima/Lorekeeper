@@ -1,6 +1,6 @@
 # Fidelidade visual do Phandelver V2
 
-O HTML aprovado de SHA-256 `6618e8d13feae6d6896ef2ad557de9eefa7b3f2ae0164c9200cb2354c112e18e` é normativo para as superfícies equivalentes. A base auditada é `03f3e3d`. PHV2-01 a PHV2-13 continuam funcionais. UXR-07 aguarda aceite humano e P11 permanece reservada.
+O HTML aprovado de SHA-256 `6618e8d13feae6d6896ef2ad557de9eefa7b3f2ae0164c9200cb2354c112e18e` é normativo para as superfícies equivalentes. A base auditada é `03f3e3d`. PHV2-01 a PHV2-13 continuam funcionais. O [aceite visual do mantenedor](../ux-ui/auditoria/uxr-07.md#aceite-visual-do-mantenedor) encerrou a UXR-07 como etapa de produto. As notas de rodadas abaixo preservam o estado histórico.
 
 | ID | Critério | Origem da divergência inicial |
 | --- | --- | --- |

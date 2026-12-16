@@ -1,6 +1,6 @@
 # Phandelver V2 — apresentação aprovada para implementação
 
-A aprovação do protótipo autoriza A–D. A integração e o CI pós-merge de cada etapa antecedem as dependentes. Aceite humano, UXR-07 e P11 mantêm seus pontos de decisão.
+A aprovação do protótipo autorizou A–D. O [aceite visual posterior](../ux-ui/auditoria/uxr-07.md#aceite-visual-do-mantenedor) encerrou a UXR-07 como etapa de produto. A integração e o CI pós-merge de cada etapa antecedem as dependentes. Aceite humano, UXR-07 e P11 mantêm seus pontos de decisão.
 
 O V2 substitui a composição de P1/P7 e UX70-01/02, a localização rápida de P9 e UX70-04/06 e a apresentação anterior de pendências, missões e anexos. P9 conserva Favoritos. P1/P7 conservam histórico, confirmação e resumos. A evidência anterior continua válida para o comportamento que verificou. [Refinamento anterior](39-uxr-07-refinamento.md)
 

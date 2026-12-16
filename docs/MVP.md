@@ -25,4 +25,4 @@ O [aceite de SC-01 a SC-04 e SAVE-01 a SAVE-15](specs/21-controle-de-sessoes.md#
 
 ## Incremento posterior ao MVP
 
-A proposta deixa para os próximos incrementos a abertura a frio sem rede, a seleção de campanhas para disponibilidade offline e a instalação como PWA. Também ficam para depois capas e anexos, PDFs, editor rico, sintaxe `[[Nome]]`, atalhos avançados, linha do tempo ficcional, marcações de fatos e rumores, facções, itens, tela dedicada de preparação, histórico narrativo estruturado e exclusão definitiva. A visão geral inicial usa as sessões recentes e as missões abertas para retomar o contexto. Recursos de IA, importações, grafo e biblioteca de regras estão no [roadmap](ROADMAP.md).
+O plano inicial reservava anexos, menções e conhecimento narrativo para depois do MVP. Esses recortes foram atendidos pelas entregas posteriores registradas no [roadmap vigente](ROADMAP.md). Abertura a frio offline, campanhas disponíveis localmente, PWA e outras expansões seguem no Ciclo 2. A exclusão definitiva de sessões foi suspensa e a proposta para anotações rápidas foi substituída por arquivamento reversível na P11.

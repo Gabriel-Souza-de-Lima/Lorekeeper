@@ -141,7 +141,7 @@ As entregas partem de especificações e critérios de aceitação rastreáveis 
 
 ## Estado do projeto
 
-O MVP e os incrementos de organização e conhecimento narrativo estão entregues. O refinamento visual foi integrado e recebeu aceite do mantenedor. Seu encerramento formal e a linha de base de snapshots ainda aguardam registro na `main`. A direção da P11 é arquivar e restaurar anotações rápidas, inclusive encaminhadas, preservando identidade e relações. A especificação e a implementação operacional seguem pendentes. A proposta de exclusão definitiva de sessões foi suspensa. [Roadmap](docs/ROADMAP.md) · [Validação UXR-07](docs/ux-ui/auditoria/uxr-07.md)
+O MVP e os incrementos de organização e conhecimento narrativo estão entregues. O refinamento visual foi integrado e recebeu aceite do mantenedor. A UXR-07 foi encerrada como etapa de produto. Os snapshots definitivos foram autorizados e aguardam estabelecimento. A direção da P11 é arquivar e restaurar anotações rápidas, inclusive encaminhadas, preservando identidade e relações. A elaboração da especificação foi autorizada. A implementação depende de aprovação específica. A proposta de exclusão definitiva de sessões foi suspensa. [Roadmap](docs/ROADMAP.md) · [Validação UXR-07](docs/ux-ui/auditoria/uxr-07.md)
 
 ## Documentação
 

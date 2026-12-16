@@ -171,3 +171,9 @@ FV-R01 a FV-R06 cobrem ordem da lateral recolhida, recuos de listas, rodapé da 
 ### Fidelidade mobile após auditoria local
 
 O parecer Windows sobre o PR #90 foi C. FV-M01 a FV-M05 cobrem a correção da navegação duplicada, as medições diretas do HTML original nas 12 larguras e a preservação das interações aprovadas. Os deslocamentos absolutos que restam decorrem das quebras do rótulo de protótipo e dos metadados operacionais. A medição os registra separadamente dos intervalos de composição. UXR-07 aguarda nova avaliação local. [Critérios, medições e limites](../../specs/41-fidelidade-phandelver-v2.md#auditoria-mobile-após-o-pr-90)
+
+## Aceite visual do mantenedor
+
+O mantenedor concedeu o aceite visual definitivo da interface consolidada no PR #94, commit `473fe2c`. A UXR-07 está concluída como etapa de produto. As menções anteriores a aceite aberto preservam a situação na época de cada rodada. [PR #94](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/pull/94) · [CI pós-merge](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/47971940685)
+
+O aceite humano e os resultados funcionais automatizados têm evidências próprias. Android físico, tecnologias assistivas, zoom em dispositivo real, avaliação por tarefas e conformidade integral dependem das evidências complementares registradas por critério. Os snapshots definitivos foram autorizados e aguardam estabelecimento com condições reproduzíveis. O HTML Phandelver V2 e seu hash permanecem como referência normativa. [Validações complementares](../../ROADMAP.md#validações-complementares) · [Fidelidade visual](../../specs/41-fidelidade-phandelver-v2.md)
