@@ -92,6 +92,20 @@ try {
     Push-Location $stage
     try {
         Invoke-Checked $node @($npm, 'ci', '--omit=dev', '--ignore-scripts', '--no-bin-links')
+        $modules = Join-Path $stage 'node_modules'
+        $fixtureDirectories = Get-ChildItem -LiteralPath $modules -Directory -Recurse -Force |
+            Where-Object Name -Match '^fixtures?$' | Sort-Object { $_.FullName.Length } -Descending
+        foreach ($directory in $fixtureDirectories) {
+            $fixturePath = (Resolve-Path -LiteralPath $directory.FullName).Path
+            if (-not $fixturePath.StartsWith($modules + '\', [StringComparison]::OrdinalIgnoreCase) -or
+                ($directory.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "Diretório de fixtures fora do staging ou redirecionado: $fixturePath"
+            }
+            Remove-Item -LiteralPath $fixturePath -Recurse -Force
+        }
+        $notice = Join-Path $modules 'abstract-logging\LICENSE-Lorekeeper.txt'
+        Copy-Item -LiteralPath (Join-Path $source 'packaging\windows\LICENSE-abstract-logging.txt') -Destination $notice
+
         $prebuilds = Join-Path $stage 'node_modules\better-sqlite3\prebuilds'
         Get-ChildItem -LiteralPath $prebuilds -File |
             Where-Object Name -ne 'win32-x64.node' | Remove-Item
@@ -124,7 +138,7 @@ db.close()
 
         $manifest = foreach ($file in Get-ChildItem -LiteralPath $stage -File -Recurse -Force | Sort-Object FullName) {
             $relative = $file.FullName.Substring($stage.Length + 1).Replace('\', '/')
-            if ($relative -match '(^|/)(\.env(\.|$)|fixtures?(/|$)|data/)' -and $relative -notlike 'node_modules/*') {
+            if ($relative -match '(^|/)fixtures?(/|$)' -or ($relative -match '(^|/)(\.env(\.|$)|data/)' -and $relative -notlike 'node_modules/*')) {
                 throw "Conteúdo não autorizado no pacote: $relative"
             }
             if ($relative -match '\.(sqlite(-wal|-shm)?|lkb|pem|pfx|key|log)$') {
