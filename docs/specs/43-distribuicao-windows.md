@@ -1,6 +1,6 @@
 # C1-08 — Distribuição e instalação local para Windows
 
-- **Estado** — proposta para aprovação. A integração deste documento não autoriza implementação, migração do acervo do mantenedor ou publicação de release.
+- **Estado** — especificação aprovada pelo mantenedor. C1-08A autorizada e em implementação. C1-08B, C1-08C e migração do acervo aguardam autorização própria.
 - **Objetivo** — instalar, abrir, operar e recuperar o Lorekeeper em Windows x64 sem ferramentas de desenvolvimento nem terminal.
 - **Rastreabilidade** — [Produto §2 e §7](../PRODUCT.md), [MVP](../MVP.md) (incluindo MVP-12), [arquitetura](../ARCHITECTURE.md), [acesso privado I2-07](06-ensaio-de-acesso-privado.md), [portabilidade I4-01](17-exportacao-portavel.md), [backup I4-02/I4-03](18-backup-sqlite.md), [piloto I4-04](20-piloto-responsivo.md) e [regressão visual C1-03](42-snapshots-visuais.md).
 
@@ -8,9 +8,31 @@
 
 Cada instalação é pessoal, auto-hospedada, com acervo vazio inicialmente e dados sob controle da própria pessoa. A mesma revisão distribui as mesmas funcionalidades do código principal. A configuração individual define armazenamento, backups e eventual acesso remoto. O uso local após instalar é independente da internet, sem replicação entre instalações, PWA, cadastro público, infraestrutura central ou telemetria obrigatória. A distribuição inicial é beta, para um grupo pequeno, sem finalidade comercial.
 
+## Decisões aprovadas para a C1-08
+
+Inno Setup por usuário, sem elevação, com Node e dependências inclusos. A aplicação continua web. Windows 11 x64 com atualizações de segurança é o alvo inicial. Avaliar Windows 10 x64 separando compatibilidade técnica, suporte dos componentes e segurança do sistema.
+
+O painel Codex em português será minimizável, com abertura automática no navegador após prontidão confirmada. A inicialização no logon permanece opcional, desativada por padrão. O primeiro acesso orientará backup com opção de adiar; essa operação pertence à C1-08B. A beta privada será entregue diretamente aos amigos na C1-08C, podendo ser sem assinatura se as políticas e as proteções do Windows permitirem.
+
+A C1-08A começa antes da conclusão da P11. A integração depende do ensaio Windows e da revisão específica de segurança. Atualização ou reinstalação sobre dados existentes ficam bloqueadas até existir um fluxo próprio de recuperação.
+
+## Contrato do runtime e testes da C1-08A
+
+- WIN-01/02. O pacote usa o mesmo backend e frontend compilado, porta 3000 e caminho absoluto sob LocalAppData. Teste de processo cobre dados fictícios, reinício e Unicode. Ensaio Windows limpo verifica instalador e ABI.
+- WIN-03/04. O painel é exclusivo na sessão e sinaliza abertura por evento restrito ao usuário. Confia apenas na prontidão recebida pelo pipe herdado do próprio filho depois de abrir, migrar e escutar. Para por pipe herdado, espera saída e fechamento do SQLite, sem matar o processo. Ensaio Windows cobre duplicidade e painel; testes de processo e Fastify cobrem colisão e fechamento cooperativo.
+- WIN-08 local. O ponto de entrada sempre ativa a política HTTP. Host literal precisa corresponder à autoridade local ou HTTPS explicitamente configurada. Mutações da interface precisam de Origin exata e sem cabeçalhos duplicados; operação sem Origin fica limitada a leitura. Preflight externo e cabeçalhos encaminhados em acesso local são rejeitados; acesso HTTPS explícito ignora metadados encaminhados para autorização e requer proxy privado com acesso ao loopback. Testes exercitam o resultado persistido.
+- WIN-09. Regressão existente e smoke do runtime empacotado em Windows; imagens canônicas permanecem versionadas e intactas.
+
+### Evidências iniciais da C1-08A
+
+- **Red** — o teste de acesso local falhou por ausência da política. O teste de processo recebeu a mensagem legada em vez da prontidão autenticada por pipe.
+- **Green** — a política e o modo supervisionado passaram nos testes focais, incluindo rejeições antes da gravação, porta ocupada, acervo vazio e abertura posterior do SQLite.
+- **Refactor** — a política mantém a origem por autoridade canônica e o processo usa um único caminho de fechamento. A regressão Linux passou com lint, tipos, build, testes unitários, integração e 64 cenários E2E; os cinco casos raster canônicos permaneceram sob demanda. O teste focal adicional confirmou que Fastify completa uma gravação aceita antes de fechar. O Chromium criou uma campanha via ponto de entrada protegido, e uma instalação isolada de dependências de produção executou FTS5 e verificação de integridade em Linux x64, ABI 137.
+- **Pendentes** — WIN-01, WIN-02/03/04 no painel e no instalador Windows, verificação de exposição local no Windows (WIN-08) e paridade do artefato final (WIN-09). O prebuild do SQLite no lockfile tem arquivo PE32+ x64; a inspeção estática local encontrou importação de KERNEL32.dll. Carregamento e DLLs do pacote completo aguardam build e VM Windows. [Roteiro](43-ensaio-windows.md)
+
 ## Diagnóstico e viabilidade
 
-Base auditada: `main` em `2df8451`, [CI pós-merge do PR #99](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/49923147310) aprovado. O [ensaio I2-07](06-ensaio-de-acesso-privado.md#resultado-do-ensaio-manual) confirma HTTPS privado, persistência e isolamento em Windows. O [piloto](20-piloto-responsivo.md#relato-operacional-do-mantenedor) relata backup agendado e recuperação isolada. Essas evidências são de operação existente. Compatibilidade em Windows limpo, instalador e agendamento distribuído ainda exigem ensaio.
+Base da C1-08A: `main` em `d0cc11c`, [CI pós-merge do PR #100](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/50021432425) aprovado. O [ensaio I2-07](06-ensaio-de-acesso-privado.md#resultado-do-ensaio-manual) confirma HTTPS privado, persistência e isolamento em Windows. O [piloto](20-piloto-responsivo.md#relato-operacional-do-mantenedor) relata backup agendado e recuperação isolada. Essas evidências são de operação existente. Compatibilidade em Windows limpo, instalador e agendamento distribuído ainda exigem ensaio.
 
 | Área | Implementação atual | Implicação para a distribuição |
 | --- | --- | --- |
@@ -26,10 +48,10 @@ A distribuição é tecnicamente viável com o servidor existente. A proposta in
 
 **Inno Setup por usuário**, com modo sem elevação (`PrivilegesRequired=lowest`), atalhos no menu Iniciar e instalação completa offline. O pacote inclui `node.exe`, backend e dependências de produção, assets compilados e inicializador Windows. A construção parte de checkout limpo e manifesto de inclusão, com versão do produto, SHA de origem, inventário e licenças. Excluir `data/`, fixtures, capturas, `.env`, chaves, logs, configurações e ferramentas do mantenedor. Testar o artefato real e verificar conteúdo e dependências. Um ZIP portátil impõe operação e atualização manuais e pode ser avaliado depois. Electron ou Tauri acrescentariam um runtime desktop sem resolver um requisito do produto que o browser padrão já atende.
 
-**Inicializador gráfico leve** com Abrir, Parar e estado do servidor, minimizável durante a sessão. O ícone na área de notificação é alternativa de apresentação, condicionado a ergonomia e custo, sem serviço permanente. Avaliar um pequeno executável Windows com suporte a mutex, processo filho, IPC e abertura do navegador, exigindo validação de qualquer runtime que ele introduza. A inicialização com Windows é opcional por usuário, no logon, desativada inicialmente. Encerrar a sessão ou desligar a máquina deve exercitar o caminho cooperativo e a recuperação no próximo início.
+**Inicializador gráfico leve** com Abrir, Parar e estado do servidor, minimizável durante a sessão. O ícone na área de notificação é alternativa de apresentação, condicionado a ergonomia e custo, sem serviço permanente. A implementação usa WinForms e .NET Framework do Windows, com mutex de sessão, evento restrito à conta e pipes herdados do processo filho. A inicialização com Windows é opcional por usuário, no logon, desativada inicialmente. Encerrar a sessão ou desligar a máquina deve exercitar o caminho cooperativo e a recuperação no próximo início.
 
 1. O atalho abre ou reutiliza o supervisor da instalação. Um mutex por usuário/instalação serializa aberturas. Um canal local com acesso restrito ao usuário identifica o processo e sua prontidão, com confirmação da instância e porta; PID, arquivo residual ou resposta HTTP de qualquer servidor não são prova.
-2. O supervisor informa a URL canônica ao navegador padrão após o servidor validar armazenamento, migrar e escutar. Usar endereço local estável para preservar a origem dos rascunhos e favoritos do navegador. Diante de porta ocupada por outro processo, explicar a falha e oferecer mudança explícita com aviso sobre rascunhos da origem antiga. Nunca abrir a interface do processo estranho nem escolher outra porta silenciosamente.
+2. O supervisor informa a URL canônica ao navegador padrão após o servidor validar armazenamento, migrar e escutar. Usar endereço local estável para preservar a origem dos rascunhos e favoritos do navegador. Diante de porta ocupada por outro processo, explicar a falha e manter a origem fixa neste incremento. Nunca abrir a interface do processo estranho nem escolher outra porta silenciosamente.
 3. Parar pede fechamento por IPC restrito, interrompe aceitação de novas operações, aguarda requisições em curso e confirma a liberação do banco. Avisar antes da parada sobre edições ainda não salvas no navegador. Um encerramento sem confirmação fica visível e bloqueia update ou restauração. Após crash, reconciliar o estado e verificar o banco antes de abrir novamente. Não matar processos desconhecidos.
 4. Mostrar falhas acionáveis em português para porta, permissões, banco bloqueado, migração, disco cheio e runtime ausente. Exibir como localizar diagnóstico local sem registrar conteúdo de campanha, chaves ou credenciais. No primeiro acesso, usar o acervo vazio e o fluxo de criar campanha, com manual local e orientação de backup e acesso remoto opcional. Dispensa tutorial completo e campanha de demonstração.
 
@@ -80,6 +102,8 @@ Antes de cada implementação, amarrar os IDs abaixo a testes Red → Green → 
 
 ## Divisão proposta e pontos de decisão
 
+[Procedimento reproduzível de construção e validação Windows](43-ensaio-windows.md).
+
 | Entrega | Objetivo, escopo e dependências | Aceite, ambiente e condição de integração |
 | --- | --- | --- |
 | C1-08A — Runtime, segurança local e instalação | Produzir pacote reprodutível e inicializador, fechar lacuna de origem/host. Depende da aprovação desta especificação e do recorte Windows. Riscos de ABI, redistribuível, colisão de porta e vazamento de arquivos. | WIN-01 a WIN-04, parte local de WIN-08, WIN-09. Cloud para SDD/TDD, lógica portável e regressão; Codex Local/VM Windows limpa para build e validação do executável, perfil padrão e operação offline. |
@@ -90,4 +114,4 @@ Todo incremento preserva Ruleset, `validar`, CI pós-merge e a revisão específ
 
 **Posição proposta.** Planejar C1-08 no Ciclo 1; a preparação pode avançar em paralelo à P11 após autorização, usando uma revisão estável e sem tomar suas tarefas ou antecipar suas funcionalidades. A beta pode preceder a primeira release estável e usar convenção mínima aprovada, sem substituir C1-06. Consolidar instruções reutilizáveis em C1-05. A auditoria geral de desempenho permanece em C1-04; a validação beta mede custo de instalação, startup e espaço de recuperação dentro de seu recorte. O mantenedor decide se deseja testar antes ou depois da P11 e o que fica como condição da release estável.
 
-**Aprovações e questões em aberto.** Aprovar Inno Setup e a proposta sem elevação, recorte de builds Windows, experiência de controle do servidor, UI operacional, recuperação/exportação de chaves e procedimento de upgrade. Confirmar por ensaio ABI/DLLs, registro do agendamento sem elevação, compatibilidade de volumes e proteção da origem via Tailscale. Decidir licença e permissão de redistribuição, canal, assinatura e convenção beta antes de entregar executáveis. Autorizar separadamente a futura migração do mantenedor e qualquer alteração sensível fora do escopo.
+**Aprovações e questões em aberto.** Validar os builds Windows e o painel para aceite da C1-08A. Aprovar o escopo de UI operacional, recuperação/exportação de chaves e atualização antes da C1-08B. Confirmar por ensaio ABI/DLLs, registro do agendamento sem elevação, compatibilidade de volumes e proteção da origem via Tailscale. Confirmar licença, permissão de redistribuição, condições para beta privada sem assinatura e convenção de versão antes de entregar executáveis. Autorizar separadamente a futura migração do mantenedor e qualquer alteração sensível fora do escopo.

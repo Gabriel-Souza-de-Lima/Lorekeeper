@@ -70,6 +70,7 @@ No Codex Cloud, use o Chromium disponível na imagem quando a política de rede 
 
 - `NODE_ENV=test` é definido no CI. Os testes iniciam sua própria instância do servidor em uma porta efêmera e fornecem um caminho temporário para o SQLite.
 - `LOREKEEPER_DB_PATH` permite escolher o arquivo SQLite. O padrão do servidor é `data/lorekeeper.sqlite`. `PORT` permite escolher a porta local. O Incremento 1 deve ser usado em loopback com dados fictícios.
+- `LOREKEEPER_HTTPS_ORIGINS` autoriza origens canônicas HTTPS do Tailscale, separadas por vírgula, quando o servidor é acessado pelo Serve privado. O acesso direto usa `localhost` ou `127.0.0.1` na porta configurada. Clientes de mutação HTTP autorizados devem enviar a origem exata no cabeçalho `Origin`. O uso pelo navegador faz isso automaticamente. [Acesso privado](specs/06-ensaio-de-acesso-privado.md)
 - `LOREKEEPER_CHROMIUM_PATH` é opcional e seleciona um Chromium já instalado. O padrão é o navegador do Playwright.
 - `PLAYWRIGHT_BROWSERS_PATH` é opcional e seleciona o diretório de instalação e execução dos navegadores do Playwright.
 
