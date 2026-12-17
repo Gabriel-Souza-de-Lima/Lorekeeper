@@ -16,6 +16,10 @@ As especificações de campanhas e sessões serão as primeiras antes do código
 
 A elaboração da nova P11 foi autorizada. O [roadmap](../ROADMAP.md#ciclo-1--consolidação-do-produto) registra arquivamento reversível, escopo e dependências até que exista especificação própria aprovada.
 
+## Distribuição
+
+- [C1-08 — Distribuição e instalação local para Windows](43-distribuicao-windows.md) — proposta para aprovação.
+
 ## Requisitos transversais de UX/UI
 
 Consulte o [índice de UX/UI](../ux-ui/README.md) para a proposta revisada, as matrizes e o histórico das decisões. Vincule a respectiva especificação funcional ao propor uma mudança de comportamento.
