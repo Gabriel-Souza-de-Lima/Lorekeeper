@@ -1,6 +1,6 @@
 # C1-08 — Distribuição e instalação local para Windows
 
-- **Estado** — especificação aprovada pelo mantenedor. C1-08A autorizada e em implementação. C1-08B, C1-08C e migração do acervo aguardam autorização própria.
+- **Estado** — especificação aprovada pelo mantenedor. C1-08A com aceite técnico do mantenedor em 829936d e ensaio formal em VM pendente. C1-08B, C1-08C e migração do acervo aguardam autorização própria.
 - **Objetivo** — instalar, abrir, operar e recuperar o Lorekeeper em Windows x64 sem ferramentas de desenvolvimento nem terminal.
 - **Rastreabilidade** — [Produto §2 e §7](../PRODUCT.md), [MVP](../MVP.md) (incluindo MVP-12), [arquitetura](../ARCHITECTURE.md), [acesso privado I2-07](06-ensaio-de-acesso-privado.md), [portabilidade I4-01](17-exportacao-portavel.md), [backup I4-02/I4-03](18-backup-sqlite.md), [piloto I4-04](20-piloto-responsivo.md) e [regressão visual C1-03](42-snapshots-visuais.md).
 
@@ -29,6 +29,13 @@ A C1-08A começa antes da conclusão da P11. A integração depende do ensaio Wi
 - **Green** — a política e o modo supervisionado passaram nos testes focais, incluindo rejeições antes da gravação, porta ocupada, acervo vazio e abertura posterior do SQLite.
 - **Refactor** — a política mantém a origem por autoridade canônica e o processo usa um único caminho de fechamento. A regressão Linux passou com lint, tipos, build, testes unitários, integração e 64 cenários E2E; os cinco casos raster canônicos permaneceram sob demanda. O teste focal adicional confirmou que Fastify completa uma gravação aceita antes de fechar. O Chromium criou uma campanha via ponto de entrada protegido, e uma instalação isolada de dependências de produção executou FTS5 e verificação de integridade em Linux x64, ABI 137.
 - **Pendentes** — WIN-01, WIN-02/03/04 no painel e no instalador Windows, verificação de exposição local no Windows (WIN-08) e paridade do artefato final (WIN-09). O prebuild do SQLite no lockfile tem arquivo PE32+ x64; a inspeção estática local encontrou importação de KERNEL32.dll. Carregamento e DLLs do pacote completo aguardam build e VM Windows. [Roteiro](43-ensaio-windows.md)
+
+### Aceite técnico da C1-08A
+
+O mantenedor deu aceite técnico à revisão `829936db070c46bec493a080abe8792760cf0acd` no [PR #101](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/pull/101#issuecomment-7802815276). O [CI dessa revisão](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/50029222654) foi concluído com sucesso, incluindo o job `validar`.
+
+O build corrigido removeu as fixtures do pacote, atualizou `minimatch` para `11.0.10` e incluiu o aviso MIT de `abstract-logging`. A auditoria de produção retornou zero alertas. O ensaio formal em VM Windows 11 x64 limpa, offline e com usuário padrão permanece pendente. O PR #101 segue em revisão, sem merge.
+
 
 ## Diagnóstico e viabilidade
 
