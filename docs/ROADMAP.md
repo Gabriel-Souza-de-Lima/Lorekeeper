@@ -103,8 +103,9 @@ A [documentação de UX/UI](ux-ui/README.md) reúne a proposta revisada e o hist
 | C1-05 | Consolidação de manuais parcialmente atendida por README e guias existentes. | Organizar utilização, instalação e atualização, operação, backup e recuperação. Usar [README](../README.md), [desenvolvimento](DEVELOPMENT.md) e [restauração](specs/19-backup-externo.md). Aprovar o recorte antes de editar. |
 | C1-06 | Versionamento e releases previstos como entrega própria. | Definir a política a partir do estado real do produto e aprová-la antes de criar uma release. |
 | C1-07 | Preparação da primeira release estável aguardando decisão. | Após a política, decidir quais validações e manuais serão exigidos para o lançamento. Versão e data permanecem em aberto. |
+| C1-08 | Distribuição local Windows x64. Proposta SDD em avaliação, implementação aguardando aprovação. | [Escopo, critérios e riscos](specs/43-distribuicao-windows.md). Preparação proposta em paralelo à P11 mediante autorização. Beta pode anteceder a primeira release estável com ensaio Windows limpo, manuais operacionais e convenção beta aprovados. |
 
-Com a C1-03 concluída, a próxima entrega autorizada é a elaboração documental da nova P11. A aprovação dessa especificação precede a implementação. Desempenho, manuais, versionamento e release dependem de recorte e autorização próprios.
+Com a C1-03 concluída, a próxima entrega autorizada é a elaboração documental da nova P11. A aprovação dessa especificação precede a implementação. Desempenho, manuais, versionamento, release e implementação da distribuição Windows dependem de recorte e autorização próprios.
 
 ## Ciclo 2 — Expansão funcional
 
