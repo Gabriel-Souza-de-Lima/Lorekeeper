@@ -97,7 +97,16 @@ try {
             Where-Object Name -ne 'win32-x64.node' | Remove-Item
         $sqlite = Join-Path $prebuilds 'win32-x64.node'
         $packagedNode = Join-Path $stage 'runtime\node.exe'
-        Invoke-Checked $packagedNode @('--input-type=module', '-e', 'import Database from "better-sqlite3"; const db = new Database(":memory:"); db.exec("create virtual table smoke using fts5(value)"); if (db.pragma("integrity_check", {simple:true}) !== "ok") process.exit(1); db.close()')
+        $smoke = Join-Path $stage 'verify-build.mjs'
+        @'
+import Database from 'better-sqlite3'
+const db = new Database(':memory:')
+db.exec('create virtual table smoke using fts5(value)')
+if (db.pragma('integrity_check', { simple: true }) !== 'ok') process.exitCode = 1
+db.close()
+'@ | Set-Content -LiteralPath $smoke -Encoding Ascii
+        Invoke-Checked $packagedNode @($smoke)
+        Remove-Item -LiteralPath $smoke
         $buildVersion = $metadata.version + '+g' + $sha.Substring(0, 12)
         Set-Content -LiteralPath 'version.txt' -Value $buildVersion -Encoding Ascii
 
@@ -123,15 +132,14 @@ try {
             }
             [ordered]@{ path = $relative; size = $file.Length; sha256 = (Get-FileHash -LiteralPath $file.FullName).Hash }
         }
-        $lock = Get-Content -Raw -LiteralPath 'package-lock.json' | ConvertFrom-Json
-        $licenses = foreach ($dependency in $lock.packages.PSObject.Properties) {
-            if (-not $dependency.Name.StartsWith('node_modules/')) { continue }
-            $directory = Join-Path $stage $dependency.Name
+        $installedPaths = Invoke-Checked $node @('-p', "Object.keys(require('./package-lock.json').packages).filter(p => p.startsWith('node_modules/')).join(String.fromCharCode(10))")
+        $licenses = foreach ($dependency in $installedPaths) {
+            $directory = Join-Path $stage $dependency
             if (-not (Test-Path -LiteralPath $directory -PathType Container)) { continue }
             $package = Get-Content -Raw -LiteralPath (Join-Path $directory 'package.json') | ConvertFrom-Json
             $notices = Get-ChildItem -LiteralPath $directory -File | Where-Object Name -Match '^(license|licence|copying|notice|copyright)'
             [ordered]@{
-                path = $dependency.Name; version = $package.version
+                path = $dependency; version = $package.version
                 license = if ($package.PSObject.Properties['license']) { $package.license } else { 'REVIEW' }
                 notices = @($notices | ForEach-Object Name)
             }
