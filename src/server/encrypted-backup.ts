@@ -10,19 +10,19 @@ const magic = Buffer.from('LKBACK01')
 const headerSize = magic.length + 12
 const tagSize = 16
 
-async function readKey(path: string) {
-  const key = await readFile(path)
+async function readKey(source: string | Buffer) {
+  const key = typeof source === 'string' ? await readFile(source) : source
   if (key.length !== 32) throw new Error('O arquivo de chave deve conter 32 bytes binários.')
   return key
 }
 
-export async function encryptBackup(source: string, destination: string, keyFile: string) {
+export async function encryptBackup(source: string, destination: string, keyFile: string | Buffer, writableSource = false) {
   const target = resolve(destination)
   const key = await readKey(keyFile)
   const local = await mkdtemp(join(tmpdir(), 'lorekeeper-copia-'))
   try {
     const snapshot = join(local, 'verified.sqlite')
-    await copyDatabase(source, snapshot)
+    await copyDatabase(source, snapshot, writableSource)
     const external = await mkdtemp(join(dirname(target), '.lorekeeper-criptografado-'))
     try {
       const staged = join(external, 'copy.lkb')
@@ -44,7 +44,7 @@ export async function encryptBackup(source: string, destination: string, keyFile
   }
 }
 
-export async function restoreEncryptedBackup(source: string, destination: string, keyFile: string) {
+export async function restoreEncryptedBackup(source: string, destination: string, keyFile: string | Buffer) {
   const key = await readKey(keyFile)
   const local = await mkdtemp(join(tmpdir(), 'lorekeeper-restauracao-'))
   try {

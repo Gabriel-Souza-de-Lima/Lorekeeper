@@ -18,6 +18,13 @@ internal static class Launcher
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        var scheduled = Array.IndexOf(args, "--scheduled-backup") >= 0;
+        if (Array.IndexOf(args, "--remove-backup-task") >= 0)
+        {
+            try { Operations.RemoveTask(); } catch { Environment.ExitCode = 1; }
+            return;
+        }
+        string selected = null;
         try
         {
             bool created;
@@ -29,16 +36,24 @@ internal static class Launcher
             {
                 if (!created)
                 {
-                    activate.Set();
+                    if (!scheduled) activate.Set();
                     return;
                 }
-                using (var panel = new ServerPanel(activate, Array.IndexOf(args, "--background") >= 0))
-                    Application.Run(panel);
+                selected = ReleaseSelection.Select(scheduled);
+                if (selected == null)
+                {
+                    if (scheduled) new Operations().Backup(true).GetAwaiter().GetResult();
+                    else using (var panel = new ServerPanel(activate, Array.IndexOf(args, "--background") >= 0))
+                        Application.Run(panel);
+                }
             }
+            if (!String.IsNullOrEmpty(selected))
+                Process.Start(new ProcessStartInfo(selected, scheduled ? "--scheduled-backup" : "") { UseShellExecute = false });
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            MessageBox.Show("Não foi possível abrir o painel. Confira as permissões do seu perfil do Windows.",
+            if (scheduled) { Environment.ExitCode = 1; return; }
+            MessageBox.Show(error.Message,
                 "Lorekeeper", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -56,6 +71,11 @@ internal sealed class ServerPanel : Form
     private readonly Button open = new Button();
     private readonly Button stop = new Button();
     private readonly Button diagnostics = new Button();
+    private readonly Button backup = new Button();
+    private readonly Operations operations = new Operations();
+    private bool maintenanceOpen;
+    private bool backupPoll;
+    private DateTime nextPoll;
     private readonly object diagnosticLock = new object();
     private Process child;
     private DateTime deadline;
@@ -92,16 +112,26 @@ internal sealed class ServerPanel : Form
             try { Process.Start(new ProcessStartInfo(Path.Combine(data, "diagnostico.log")) { UseShellExecute = true }); }
             catch (Exception) { MessageBox.Show(this, "Não foi possível abrir o diagnóstico local.", Text); }
         });
+        Configure(backup, "Backup e recuperação", delegate { ShowOperations(); });
         var actions = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Width = 430 };
-        actions.Controls.AddRange(new Control[] { open, stop, diagnostics });
+        actions.Controls.AddRange(new Control[] { open, stop, diagnostics, backup });
         layout.Controls.AddRange(new Control[] { title, version, status, actions });
         Controls.Add(layout);
         Display("Servidor parado.");
         timer.Interval = 250;
-        timer.Tick += delegate { CheckState(); };
+        timer.Tick += async delegate { CheckState(); await PollBackup(); };
         timer.Start();
         Shown += delegate {
             if (background) WindowState = FormWindowState.Minimized;
+            if (!background && !File.Exists(Path.Combine(data, "backup-orientacao.txt")) &&
+                String.IsNullOrEmpty(operations.Read().Destination))
+            {
+                Directory.CreateDirectory(data);
+                File.WriteAllText(Path.Combine(data, "backup-orientacao.txt"), "Orientação apresentada.");
+                if (MessageBox.Show(this, "Configure backups para proteger seus registros. Deseja escolher o destino agora?",
+                    Text, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    ShowOperations();
+            }
             StartServer(!background);
         };
         FormClosed += delegate { timer.Dispose(); };
@@ -128,7 +158,12 @@ internal sealed class ServerPanel : Form
 
     private void StartServer(bool showBrowser)
     {
-        if (child != null) return;
+        if (child != null || maintenanceOpen || operations.Busy) return;
+        if (!File.Exists(ReleaseSelection.Database))
+        {
+            Display("O acervo ativo está ausente. Use Backup e recuperação para restaurar uma cópia.");
+            return;
+        }
         Process process = null;
         try
         {
@@ -146,7 +181,8 @@ internal sealed class ServerPanel : Form
             info.EnvironmentVariables.Remove("NODE_PATH");
             info.EnvironmentVariables.Remove("NODE_COMPILE_CACHE");
             info.EnvironmentVariables["PORT"] = "3000";
-            info.EnvironmentVariables["LOREKEEPER_DB_PATH"] = Path.Combine(data, "lorekeeper.sqlite");
+            info.EnvironmentVariables["LOREKEEPER_DB_PATH"] = ReleaseSelection.Database;
+            info.EnvironmentVariables["LOREKEEPER_INSTALL_DATA"] = data;
             process = new Process { StartInfo = info };
             process.OutputDataReceived += delegate(object sender, DataReceivedEventArgs args) {
                 if (args.Data == "READY " + Origin)
@@ -196,12 +232,36 @@ internal sealed class ServerPanel : Form
         return null;
     }
 
+    private void ShowOperations()
+    {
+        if (maintenanceOpen || operations.Busy || stopping) return;
+        maintenanceOpen = true;
+        try
+        {
+            using (var panel = new OperationsPanel(operations, () => child == null))
+                panel.ShowDialog(this);
+        }
+        catch (Exception error) { MessageBox.Show(this, error.Message, Text); }
+        finally { maintenanceOpen = false; }
+    }
+
+    private async System.Threading.Tasks.Task PollBackup()
+    {
+        if (backupPoll || maintenanceOpen || operations.Busy || DateTime.Now < nextPoll || stopping) return;
+        backupPoll = true;
+        nextPoll = DateTime.Now.AddMinutes(1);
+        try { await operations.Backup(true); }
+        catch (Exception error) { Display("Confira as configurações de backup. " + error.Message); }
+        finally { backupPoll = false; }
+    }
+
     private void CheckState()
     {
         if (activate.WaitOne(0))
         {
             WindowState = FormWindowState.Normal;
             Activate();
+            if (maintenanceOpen || operations.Busy) return;
             if (child == null) StartServer(true);
             else if (ready && !stopping) OpenBrowser();
             else if (!stopping) openOnReady = true;
@@ -262,6 +322,7 @@ internal sealed class ServerPanel : Form
 
     protected override void OnFormClosing(FormClosingEventArgs args)
     {
+        if (operations.Busy) { args.Cancel = true; return; }
         if (child != null)
         {
             args.Cancel = true;

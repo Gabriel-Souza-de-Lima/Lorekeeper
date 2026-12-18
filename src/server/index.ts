@@ -3,6 +3,8 @@ import { dirname, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { createApp } from './app.ts'
 import { localAccess } from './local-access.ts'
+import { lockAcervo } from './maintenance.ts'
+import { lockSelectedDatabase } from './release-maintenance.ts'
 
 async function start() {
   const supervised = process.argv.includes('--supervised')
@@ -11,7 +13,20 @@ async function start() {
   const access = localAccess(port, process.env.LOREKEEPER_HTTPS_ORIGINS)
   const database = resolve(process.env.LOREKEEPER_DB_PATH || 'data/lorekeeper.sqlite')
   mkdirSync(dirname(database), { recursive: true })
-  const app = createApp(database, resolve('dist'), access)
+  const data = supervised ? process.env.LOREKEEPER_INSTALL_DATA : undefined
+  const unlockSelection = data ? await lockSelectedDatabase(data, database) : undefined
+  let unlockDatabase: (() => void) | undefined
+  const unlock = () => {
+    try { unlockDatabase?.() } finally { unlockSelection?.() }
+  }
+  let app: ReturnType<typeof createApp>
+  try {
+    if (supervised) unlockDatabase = lockAcervo(database)
+    app = createApp(database, resolve('dist'), access)
+  } catch (error) {
+    unlock()
+    throw error
+  }
 
   try {
     const address = await app.listen({ host: '127.0.0.1', port })
@@ -22,6 +37,7 @@ async function start() {
         console.error(error)
         process.exitCode = 1
       }).finally(() => {
+        unlock()
         control?.close()
         if (control) process.stdin.destroy()
       })
@@ -33,7 +49,7 @@ async function start() {
     control?.once('close', stop)
     console.log(supervised ? 'READY ' + address : 'Lorekeeper disponível em ' + address)
   } catch (error) {
-    await app.close()
+    try { await app.close() } finally { unlock() }
     throw error
   }
 }

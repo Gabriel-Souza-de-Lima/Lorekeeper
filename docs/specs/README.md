@@ -18,7 +18,8 @@ A elaboração da nova P11 foi autorizada. O [roadmap](../ROADMAP.md#ciclo-1--co
 
 ## Distribuição
 
-- [C1-08 — Distribuição e instalação local para Windows](43-distribuicao-windows.md) — especificação aprovada, C1-08A autorizada.
+- [C1-08 — Distribuição e instalação local para Windows](43-distribuicao-windows.md) — arquitetura e validação da distribuição.
+- [C1-08B — Operação e manutenção Windows](44-operacao-windows.md) — backup, restauração e atualização manual.
 
 ## Requisitos transversais de UX/UI
 
