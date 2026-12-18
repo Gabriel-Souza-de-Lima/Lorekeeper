@@ -15,6 +15,10 @@
   #error ReleaseSequence obrigatório
 #endif
 
+#ifndef InstallerBaseName
+  #error InstallerBaseName obrigatório
+#endif
+
 [Setup]
 AppId=Lorekeeper.Local.Windows
 AppName=Lorekeeper
@@ -33,7 +37,7 @@ RestartApplications=no
 UsePreviousAppDir=no
 DisableWelcomePage=no
 OutputDir={#OutputRoot}
-OutputBaseFilename=Lorekeeper-Setup-Windows-x64
+OutputBaseFilename={#InstallerBaseName}
 
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"

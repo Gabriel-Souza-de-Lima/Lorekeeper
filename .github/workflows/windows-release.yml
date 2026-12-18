@@ -1,0 +1,128 @@
+name: Distribuição Windows
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/windows-release.yml'
+      - 'packaging/windows/**'
+      - 'src/**'
+      - 'package*.json'
+  workflow_dispatch:
+    inputs:
+      sequence:
+        description: Sequência crescente do instalador
+        required: true
+        type: number
+        default: 1
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Confirmar CI da revisão na main
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $runs = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$env:GITHUB_SHA&status=success"
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível consultar o CI.' }
+          $passed = $false
+          foreach ($run in ($runs | ConvertFrom-Json).workflow_runs) {
+            $jobs = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$($run.id)/jobs"
+            if ($LASTEXITCODE -ne 0) { throw 'Não foi possível consultar o check obrigatório.' }
+            if (($jobs | ConvertFrom-Json).jobs | Where-Object { $_.name -eq 'validar' -and $_.conclusion -eq 'success' }) {
+              $passed = $true
+              break
+            }
+          }
+          if (-not $passed) { throw "O CI de $env:GITHUB_SHA ainda não aprovou validar na main." }
+        # Read access is used only for this job's status check.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Construir com runtime fixado e Inno Setup
+        shell: pwsh
+        env:
+          RELEASE_SEQUENCE: ${{ inputs.sequence || 1 }}
+        run: |
+          ./packaging/windows/Build-Release.ps1 -OutputDirectory "$env:RUNNER_TEMP/release" -ReleaseSequence $env:RELEASE_SEQUENCE
+      - name: Instalar e verificar backup e restauração com SQLite nativo
+        shell: pwsh
+        run: |
+          $release = Join-Path $env:RUNNER_TEMP 'release'
+          $manifest = Get-Content -Raw "$release/manifest.json" | ConvertFrom-Json
+          if ($manifest.revision -ne $env:GITHUB_SHA) { throw 'Revisão do instalador divergente.' }
+          $installer = Join-Path $release $manifest.installer
+          $process = Start-Process $installer -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /LOG' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "O instalador retornou $($process.ExitCode)." }
+          $root = Join-Path $env:LOCALAPPDATA "Programs/Lorekeeper/versions/$($manifest.sequence)-$env:GITHUB_SHA"
+          $testData = Join-Path $env:RUNNER_TEMP 'acervo-ficticio'
+          $node = Join-Path $root 'runtime/node.exe'
+          Push-Location $root
+          try {
+            & $node 'src/server/release-cli.ts' $testData
+            if ($LASTEXITCODE -ne 0) { throw 'A ativação da instalação falhou.' }
+          } finally { Pop-Location }
+          & $node './packaging/windows/smoke-installed.mjs' $root $testData
+          if ($LASTEXITCODE -ne 0) { throw 'A regressão da instalação falhou.' }
+          Copy-Item -LiteralPath "docs/releases/v$($manifest.version).md" -Destination "$release/notas.md"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lorekeeper-windows-x64
+          path: ${{ runner.temp }}/release/*
+          if-no-files-found: error
+          compression-level: 0
+    permissions:
+      contents: read
+      actions: read
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90df5c8093 # v4.3.0
+        with:
+          name: lorekeeper-windows-x64
+          path: release
+      - name: Conferir a proveniência e preparar o Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SEQUENCE: ${{ inputs.sequence }}
+        run: |
+          set -euo pipefail
+          cd release
+          python - <<'PY'
+          import json, os, pathlib, re
+          manifest = json.loads(pathlib.Path('manifest.json').read_text(encoding='utf-8-sig'))
+          version = manifest['version']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+-beta\.[1-9][0-9]*', version)
+          assert manifest['revision'] == os.environ['GITHUB_SHA']
+          assert manifest['sequence'] == int(os.environ['RELEASE_SEQUENCE'])
+          installer = f'Lorekeeper-{version}-Windows-x64.exe'
+          assert manifest['installer'] == installer
+          checksum = pathlib.Path('SHA256.txt').read_text().strip()
+          assert re.fullmatch(r'[a-f0-9]{64}  ' + re.escape(installer), checksum)
+          assert pathlib.Path(installer).is_file()
+          pathlib.Path('version.txt').write_text(version)
+          PY
+          sha256sum --check --strict SHA256.txt
+          version=$(cat version.txt)
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then
+            echo "A tag v$version já existe. Use uma nova versão."
+            exit 1
+          fi
+          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --prerelease --title "Lorekeeper v$version" --notes-file notas.md \
+            "Lorekeeper-$version-Windows-x64.exe" SHA256.txt manifest.json dependencias-nativas.txt

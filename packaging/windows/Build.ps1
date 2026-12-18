@@ -122,10 +122,12 @@ db.close()
 '@ | Set-Content -LiteralPath $smoke -Encoding Ascii
         Invoke-Checked $packagedNode @($smoke)
         Remove-Item -LiteralPath $smoke
-        $buildVersion = $metadata.version + '+g' + $sha.Substring(0, 12)
+        $buildVersion = $metadata.version
+        if ($buildVersion -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$') { throw 'Versão de distribuição inválida.' }
+        $installerName = "Lorekeeper-$buildVersion-Windows-x64.exe"
         Set-Content -LiteralPath 'version.txt' -Value $buildVersion -Encoding Ascii
         $releaseFolder = "$ReleaseSequence-$sha"
-        [ordered]@{ sequence = $ReleaseSequence; revision = $sha } |
+        [ordered]@{ sequence = $ReleaseSequence; revision = $sha; version = $buildVersion } |
             ConvertTo-Json -Compress | Set-Content -LiteralPath 'release.json' -Encoding Ascii
 
         $csc = Join-Path ([Environment]::GetFolderPath('Windows')) 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -165,7 +167,7 @@ db.close()
                 notices = @($notices | ForEach-Object Name)
             }
         }
-        [ordered]@{ revision = $sha; sequence = $ReleaseSequence; version = $buildVersion; runtime = $abi; nodeZipSha256 = $NodeSha256
+        [ordered]@{ revision = $sha; sequence = $ReleaseSequence; version = $buildVersion; runtime = $abi; nodeZipSha256 = $NodeSha256; installer = $installerName
             dependencies = @($licenses); files = @($manifest) } |
             ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'manifest.json' -Encoding UTF8
 
@@ -174,10 +176,10 @@ db.close()
         $nativeReport | Set-Content -LiteralPath (Join-Path $output 'dependencias-nativas.txt') -Encoding UTF8
         Invoke-Checked $iscc @("/DPackageRoot=$stage", "/DPackageVersion=$buildVersion", "/DOutputRoot=$output",
             "/DPackageRelease=$releaseFolder", "/DReleaseSequence=$ReleaseSequence",
+            "/DInstallerBaseName=$([IO.Path]::GetFileNameWithoutExtension($installerName))",
             (Join-Path $source 'packaging\windows\Lorekeeper.iss'))
-        Get-FileHash -LiteralPath (Join-Path $output 'Lorekeeper-Setup-Windows-x64.exe') -Algorithm SHA256 |
-            Select-Object -ExpandProperty Hash |
-            Set-Content -LiteralPath (Join-Path $output 'SHA256.txt') -Encoding Ascii
+        $digest = (Get-FileHash -LiteralPath (Join-Path $output $installerName) -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$digest  $installerName" | Set-Content -LiteralPath (Join-Path $output 'SHA256.txt') -Encoding Ascii
     } finally { Pop-Location }
 } finally {
     $env:NODE_OPTIONS = $oldOptions

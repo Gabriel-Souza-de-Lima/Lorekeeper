@@ -1,6 +1,6 @@
 # C1-08B — Operação e manutenção Windows
 
-- **Estado** — implementação autorizada; implementada para revisão específica. Integração e ensaio nativo pendentes.
+- **Estado** — implementação autorizada; implementada e integrada pelo PR #103 em `a3180ee`, com [CI pós-merge aprovado](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/actions/runs/50274832857). Ensaios nativos em computadores independentes continuam pendentes.
 - **Rastreabilidade** — [WIN-05 a WIN-07 e WIN-09](43-distribuicao-windows.md#cenários-e-critérios-de-aceitação), [MVP-12](../MVP.md), [cópia SQLite](18-backup-sqlite.md) e [LKBACK01](19-backup-externo.md).
 
 ## Backup e recuperação
@@ -19,7 +19,7 @@ O instalador exige que o painel esteja fechado. O runtime instalado e a manuten�
 
 ## Build e validação nativa
 
-Use [o roteiro de preparação e construção da C1-08A](43-ensaio-windows.md#preparar-em-windows-x64), acrescentando `-ReleaseSequence 1` na primeira distribuição avaliada e incrementando a sequência para a revisão seguinte. Use duas revisões autorizadas com sequência distinta e guarde os manifestos e hashes de ambas. O arquivo gerado continua `Lorekeeper-Setup-Windows-x64.exe`.
+Use [o roteiro de preparação e construção da C1-08A](43-ensaio-windows.md#preparar-em-windows-x64), acrescentando `-ReleaseSequence 1` na primeira distribuição avaliada e incrementando a sequência para a revisão seguinte. Use duas revisões autorizadas com sequência distinta e guarde os manifestos e hashes de ambas. O arquivo gerado inclui a versão, como `Lorekeeper-0.1.0-beta.1-Windows-x64.exe`.
 
 Em computador Windows separado ou perfil de ensaio autorizado, sem instalar ferramentas na instalação operacional:
 
