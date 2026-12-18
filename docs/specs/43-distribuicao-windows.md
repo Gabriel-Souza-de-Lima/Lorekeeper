@@ -1,6 +1,6 @@
 # C1-08 — Distribuição e instalação local para Windows
 
-- **Estado** — especificação aprovada pelo mantenedor. C1-08A implementada e integrada no PR #101. Ensaios nativos complementares transferidos à C1-08C por decisão do mantenedor. [C1-08B integrada](44-operacao-windows.md). C1-08C autorizada no GitHub Releases. A migração do acervo operacional aguarda autorização própria.
+- **Estado** — especificação aprovada pelo mantenedor. C1-08A implementada e integrada no PR #101. Ensaios nativos complementares transferidos à C1-08C por decisão do mantenedor. [C1-08B integrada](44-operacao-windows.md). [C1-08C concluída quanto à implementação e publicação](45-release-windows.md#primeira-beta-publicada), com ensaios complementares em computadores reais pendentes. A migração do acervo operacional aguarda autorização própria.
 - **Objetivo** — instalar, abrir, operar e recuperar o Lorekeeper em Windows x64 sem ferramentas de desenvolvimento nem terminal.
 - **Rastreabilidade** — [Produto §2 e §7](../PRODUCT.md), [MVP](../MVP.md) (incluindo MVP-12), [arquitetura](../ARCHITECTURE.md), [acesso privado I2-07](06-ensaio-de-acesso-privado.md), [portabilidade I4-01](17-exportacao-portavel.md), [backup I4-02/I4-03](18-backup-sqlite.md), [piloto I4-04](20-piloto-responsivo.md) e [regressão visual C1-03](42-snapshots-visuais.md).
 
