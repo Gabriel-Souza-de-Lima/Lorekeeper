@@ -39,6 +39,8 @@ tailscale serve status
 
 Use nos dispositivos o endereço HTTPS emitido pelo comando. O status deve mostrar atendimento restrito à tailnet e destino `http://127.0.0.1:3000`. Use Serve privado e mantenha Funnel e encaminhamentos públicos desativados. Ao finalizar, remova somente a configuração criada para o piloto e encerre o processo do Lorekeeper. Para um Serve exclusivo na porta padrão, o comando é `tailscale serve --https=443 off`. [Tailscale Serve](https://tailscale.com/kb/1242/tailscale-serve)
 
+O runtime com validação de origem exige `LOREKEEPER_HTTPS_ORIGINS` com a URL HTTPS exata informada por Serve, sem caminho ou barra final. Configure a variável no ambiente do processo e reinicie o Lorekeeper se necessário. O proxy deve preservar a autoridade externa no cabeçalho Host. Compare com o endereço direto em loopback e confirme que os hosts e as origens indevidos são rejeitados. O resultado histórico abaixo antecede essa validação.
+
 ## Execução e aceite
 
 | Caso | Procedimento | Resultado esperado |

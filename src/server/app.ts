@@ -1,3 +1,4 @@
+import type { onRequestHookHandler } from 'fastify'
 import { registerPerspectives } from './perspectives.ts'
 import { registerNarrative } from './narrative.ts'
 import { maxImportBytes, readImportFile, validImportText } from '../text-import.ts'
@@ -67,9 +68,10 @@ function sessionPayload({ summary, highlights, ...fields }: Session): Session {
   return { ...fields, ...(summary ? { summary } : {}), ...(highlights ? { highlights } : {}) }
 }
 
-export function createApp(database: string, webRoot?: string) {
+export function createApp(database: string, webRoot?: string, access?: onRequestHookHandler) {
   const db = openDatabase(database)
   const app = Fastify({ ajv: { customOptions: { coerceTypes: false, removeAdditional: false } } })
+  if (access) app.addHook('onRequest', access)
   app.addHook('onClose', () => db.close())
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof Error && 'validation' in error) return reply.code(400).send({ message: 'Revise os campos informados.' })
