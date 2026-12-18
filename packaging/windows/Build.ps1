@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$NodeSha256,
     [Parameter(Mandatory)][string]$InnoCompiler,
     [Parameter(Mandatory)][string]$Dumpbin,
-    [Parameter(Mandatory)][string]$OutputDirectory
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [ValidateRange(1, 2147483647)][int]$ReleaseSequence = 1
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -123,11 +124,17 @@ db.close()
         Remove-Item -LiteralPath $smoke
         $buildVersion = $metadata.version + '+g' + $sha.Substring(0, 12)
         Set-Content -LiteralPath 'version.txt' -Value $buildVersion -Encoding Ascii
+        $releaseFolder = "$ReleaseSequence-$sha"
+        [ordered]@{ sequence = $ReleaseSequence; revision = $sha } |
+            ConvertTo-Json -Compress | Set-Content -LiteralPath 'release.json' -Encoding Ascii
 
         $csc = Join-Path ([Environment]::GetFolderPath('Windows')) 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
         Invoke-Checked $csc @('/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/codepage:65001',
             '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll',
-            '/out:Lorekeeper.exe', (Join-Path $source 'packaging\windows\Launcher.cs'))
+            '/reference:System.Web.Extensions.dll', '/reference:System.Security.dll',
+            '/out:Lorekeeper.exe', (Join-Path $source 'packaging\windows\Launcher.cs'),
+            (Join-Path $source 'packaging\windows\Operations.cs'),
+            (Join-Path $source 'packaging\windows\ReleaseSelection.cs'))
         $binaries = @($packagedNode, $sqlite, (Join-Path $stage 'Lorekeeper.exe'))
         $nativeReport = foreach ($binary in $binaries) {
             $headers = Invoke-Checked $dump @('/nologo', '/headers', $binary)
@@ -158,7 +165,7 @@ db.close()
                 notices = @($notices | ForEach-Object Name)
             }
         }
-        [ordered]@{ revision = $sha; version = $buildVersion; runtime = $abi; nodeZipSha256 = $NodeSha256
+        [ordered]@{ revision = $sha; sequence = $ReleaseSequence; version = $buildVersion; runtime = $abi; nodeZipSha256 = $NodeSha256
             dependencies = @($licenses); files = @($manifest) } |
             ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'manifest.json' -Encoding UTF8
 
@@ -166,6 +173,7 @@ db.close()
         Copy-Item -LiteralPath 'manifest.json' -Destination $output
         $nativeReport | Set-Content -LiteralPath (Join-Path $output 'dependencias-nativas.txt') -Encoding UTF8
         Invoke-Checked $iscc @("/DPackageRoot=$stage", "/DPackageVersion=$buildVersion", "/DOutputRoot=$output",
+            "/DPackageRelease=$releaseFolder", "/DReleaseSequence=$ReleaseSequence",
             (Join-Path $source 'packaging\windows\Lorekeeper.iss'))
         Get-FileHash -LiteralPath (Join-Path $output 'Lorekeeper-Setup-Windows-x64.exe') -Algorithm SHA256 |
             Select-Object -ExpandProperty Hash |

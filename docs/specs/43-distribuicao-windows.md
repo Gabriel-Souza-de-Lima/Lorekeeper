@@ -1,6 +1,6 @@
 # C1-08 — Distribuição e instalação local para Windows
 
-- **Estado** — especificação aprovada pelo mantenedor. C1-08A implementada e integrada no PR #101. Ensaios nativos complementares transferidos à C1-08C por decisão do mantenedor. C1-08B, C1-08C e migração do acervo aguardam autorização própria.
+- **Estado** — especificação aprovada pelo mantenedor. C1-08A implementada e integrada no PR #101. Ensaios nativos complementares transferidos à C1-08C por decisão do mantenedor. [C1-08B autorizada e em implementação](44-operacao-windows.md). C1-08C e migração do acervo operacional aguardam autorização própria.
 - **Objetivo** — instalar, abrir, operar e recuperar o Lorekeeper em Windows x64 sem ferramentas de desenvolvimento nem terminal.
 - **Rastreabilidade** — [Produto §2 e §7](../PRODUCT.md), [MVP](../MVP.md) (incluindo MVP-12), [arquitetura](../ARCHITECTURE.md), [acesso privado I2-07](06-ensaio-de-acesso-privado.md), [portabilidade I4-01](17-exportacao-portavel.md), [backup I4-02/I4-03](18-backup-sqlite.md), [piloto I4-04](20-piloto-responsivo.md) e [regressão visual C1-03](42-snapshots-visuais.md).
 
@@ -14,7 +14,7 @@ Inno Setup por usuário, sem elevação, com Node e dependências inclusos. A ap
 
 O painel Codex em português será minimizável, com abertura automática no navegador após prontidão confirmada. A inicialização no logon permanece opcional, desativada por padrão. O primeiro acesso orientará backup com opção de adiar; essa operação pertence à C1-08B. A beta privada será entregue diretamente aos amigos na C1-08C, podendo ser sem assinatura se as políticas e as proteções do Windows permitirem.
 
-A C1-08A começa antes da conclusão da P11. A integração exige revisão específica de segurança e dados e o check obrigatório do candidato final. Em decisão posterior ao parecer C, o mantenedor dispensou o ensaio prévio em VM, aceitou o risco residual dos ensaios pendentes e os transferiu à beta privada. A decisão dispensa essa infraestrutura para integração e mantém os critérios originais como referência de validação futura. Atualização ou reinstalação sobre dados existentes ficam bloqueadas até existir um fluxo próprio de recuperação.
+A C1-08A começa antes da conclusão da P11. A integração exige revisão específica de segurança e dados e o check obrigatório do candidato final. Em decisão posterior ao parecer C, o mantenedor dispensou o ensaio prévio em VM, aceitou o risco residual dos ensaios pendentes e os transferiu à beta privada. A decisão dispensa essa infraestrutura para integração e mantém os critérios originais como referência de validação futura. O instalador da C1-08A bloqueava atualização ou reinstalação sobre dados existentes. A C1-08B desenvolve o procedimento protegido de recuperação.
 
 ## Contrato do runtime e testes da C1-08A
 
