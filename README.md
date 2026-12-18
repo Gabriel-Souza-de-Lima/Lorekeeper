@@ -14,7 +14,7 @@ O foco é a escrita livre, com organização progressiva e acesso privado. Comba
 
 *Aplicação real em ambiente isolado, com dados fictícios da fixture Phandelver V2.*
 
-**Windows x64** — [GitHub Releases](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/releases). O primeiro instalador será oferecido como beta experimental. Use campanhas fictícias até a comprovação da recuperação em outra conta ou computador. [Guia de instalação e uso](docs/releases/v0.1.0-beta.1.md)
+**Windows x64** — [GitHub Releases](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/releases). A [primeira beta experimental está disponível](https://github.com/Gabriel-Souza-de-Lima/Lorekeeper/releases/tag/v0.1.0-beta.1). Use campanhas fictícias até a comprovação da recuperação em outra conta ou computador. [Guia de instalação e uso](docs/releases/v0.1.0-beta.1.md)
 
 ## Funcionalidades
 
